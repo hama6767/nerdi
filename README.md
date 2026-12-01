@@ -1,10 +1,12 @@
 # nerdi
 
-Niri + Noctalia。水色のアクセント、半透明の浮遊バー、自動表示Dock、20pxの角丸、16pxの余白。現在の壁紙・配色を使い、CachyOSのNiri設定の余白とアニメーションを取り入れています。
+Niri + Noctalia。水色のアクセント、半透明の浮遊バー、自動表示Dock、8pxの角丸、16pxの余白。現在の壁紙・配色を使い、CachyOSのNiri設定の余白とアニメーションを取り入れています。
 
 ![Nerdi Rice demo](docs/rice.gif)
 
 Niri + Noctaliaの実画面を分離セッションで撮影。Dock、Nvim・spf、横スクロール、Overview、ワークスペース切替、ランチャーを23秒にまとめています。[静止画](docs/screenshot.png)。
+
+ウィンドウの角丸は8px。spfの背景透過も有効にしています。Kittyとspfの背景は不透明度82%、Firefox等のブラウザーは選択中94%・非選択中86%です。
 
 Hyprland環境は [hyprnerd](https://github.com/hama6767/hyprnerd) に残し、こちらにはNiri用の設定と小さな補助コマンドだけを置きます。Noctalia 5はネイティブ版のため、この構成にQuickshellやDMSは不要です。
 

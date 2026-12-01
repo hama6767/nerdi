@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Install the Nerdi session, preserving Hyprland and sharing its pinned foundation."""
-import argparse, datetime, hashlib, importlib.util, json, os, pathlib, platform, shlex, shutil, subprocess, sys
+import argparse, datetime, hashlib, importlib.util, json, os, pathlib, platform, re, shlex, shutil, subprocess, sys, tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent
 HOME = pathlib.Path.home()
@@ -123,6 +123,14 @@ def validate():
 
 def configure(source, prefix=None):
     changes = Changes()
+    # Keep shared tool settings; only adapt spf's background to the terminal theme.
+    spf = HOME / '.config/superfile/config.toml'
+    text = (spf if spf.exists() else source / 'foundation/superfile/config.toml').read_text()
+    tomllib.loads(text)
+    text, count = re.subn(r'(?m)^([ \t]*transparent_background[ \t]*=)[^\n]*', r'\1 true', text, count=1)
+    if not count: text = 'transparent_background = true\n' + text
+    tomllib.loads(text)
+    changes.write('.config/superfile/config.toml', text.encode())
     for src, dst in [('niri.kdl', '.config/niri/config.kdl'), ('animations.kdl', '.config/niri/nerdi-animations.kdl'),
                      ('noctalia.toml', '.config/noctalia/nerdi.toml'), ('Nerdi.json', '.config/noctalia/palettes/Nerdi.json'),
                      ('kitty.conf', '.config/nerdi/kitty.conf')]:

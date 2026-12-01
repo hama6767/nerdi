@@ -31,7 +31,7 @@ environment {
     VISUAL "nvim"
     TERMINAL "nerdi-terminal"
 }
-window-rule { geometry-corner-radius 20; clip-to-geometry true; }
+window-rule { geometry-corner-radius 8; clip-to-geometry true; }
 window-rule {
     match app-id="^(kitty|nerdi-terminal)$"
     open-focused true
