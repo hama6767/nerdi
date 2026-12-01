@@ -86,7 +86,7 @@ def build(prefix):
 
     rust = CACHE / ('rust-' + SOURCES['rust']['version'])
     if not (rust / 'bin/cargo').exists():
-        run(['sh', source('rust') / 'install.sh', '--prefix=' + str(rust), '--without=rust-docs,rust-analysis,rust-src'])
+        run(['sh', source('rust') / 'install.sh', '--prefix=' + str(rust), '--components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu'])
     env['PATH'] = str(rust / 'bin') + ':' + env['PATH']
     env['CARGO_HOME'] = str(CACHE / 'cargo')
     env['CARGO_BUILD_JOBS'] = jobs
@@ -100,6 +100,7 @@ def build(prefix):
     for path in [*(prefix / 'bin').glob('*'), *(prefix / 'lib').glob('*.so*'), *(prefix / 'libexec').rglob('*')]:
         if not path.is_file() or path.is_symlink(): continue
         if path.read_bytes()[:4] != b'\x7fELF': continue
+        run(['strip', '--strip-unneeded', path])
         rpath = '$ORIGIN' if path.parent == prefix / 'lib' else '$ORIGIN/' + os.path.relpath(prefix / 'lib', path.parent)
         run(['patchelf', '--set-rpath', rpath, path])
     (prefix / 'sources.json').write_text(json.dumps(SOURCES, indent=2) + '\n')

@@ -54,6 +54,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false}
+      - name: 遅延した地域ミラーを公式HTTPSミラーへ変更
+        run: sudo python3 scripts/ci-apt.py
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/hyprnerd-*
@@ -82,6 +84,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false}
+      - name: 遅延した地域ミラーを公式HTTPSミラーへ変更
+        run: sudo python3 scripts/ci-apt.py
       - name: ビルド依存を導入
         run: |
           sudo apt-get update -qq
