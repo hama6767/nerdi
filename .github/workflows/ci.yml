@@ -86,14 +86,23 @@ jobs:
         run: |
           sudo apt-get update -qq
           python3 scripts/runtime.py --packages | xargs sudo apt-get install -y --no-install-recommends
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: .cache
-          key: native-${{ matrix.os }}-${{ hashFiles('dependencies.lock.json', 'scripts/runtime.py') }}
+          key: native-${{ matrix.os }}-${{ hashFiles('dependencies.lock.json', 'scripts/runtime.py') }}-${{ github.run_id }}
+          restore-keys: |
+            native-${{ matrix.os }}-${{ hashFiles('dependencies.lock.json', 'scripts/runtime.py') }}-
+            native-${{ matrix.os }}-
       - name: 固定ソースの検証・専用ライブラリをビルド
         run: python3 scripts/runtime.py --prefix "$PWD/.cache/runtime"
       - name: 実バイナリで設定検証
         run: PATH="$PWD/.cache/runtime/bin:$PATH" python3 scripts/check.py --native
+      - name: 途中成果も保存して再ビルドを短縮
+        if: always() && !cancelled()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .cache
+          key: native-${{ matrix.os }}-${{ hashFiles('dependencies.lock.json', 'scripts/runtime.py') }}-${{ github.run_id }}
       - name: 日本語の実行結果
         if: always()
         run: |

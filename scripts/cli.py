@@ -54,15 +54,21 @@ def privacy():
             path.unlink(missing_ok=True); raise
 
 def doctor():
+    import shutil
+    missing = []
     for binary in ('niri', 'noctalia', 'nvim', 'lazygit', 'lazydon', 'spf', 'atuin'):
-        result = subprocess.run([binary, '--version'], capture_output=True, text=True)
+        if not shutil.which(binary):
+            missing.append(binary); print(binary + ': 未導入'); continue
+        result = subprocess.run([binary, '--help' if binary == 'lazydon' else '--version'], capture_output=True, text=True, timeout=15)
         print(binary + ': ' + (result.stdout or result.stderr).splitlines()[0])
+        if result.returncode: missing.append(binary)
+    if missing: raise SystemExit('確認が必要: ' + ', '.join(missing))
     subprocess.run(['niri', 'validate'], check=True)
     subprocess.run(['noctalia', 'config', 'validate'], check=True)
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action', choices=['shell', 'close', 'privacy', 'settings', 'displays', 'doctor', 'ssh', 'rollback'])
+    p.add_argument('action', choices=['shell', 'close', 'privacy', 'settings', 'doctor', 'ssh', 'rollback'])
     a, rest = p.parse_known_args(argv)
     if a.action == 'shell':
         if not os.environ.get('NIRI_SOCKET'): raise SystemExit('Start Nerdi from its login session.')
@@ -74,8 +80,7 @@ def main(argv=None):
         with (RUNTIME / ('nerdi-' + a.action + '.lock')).open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             (close if a.action == 'close' else privacy)()
-    elif a.action in ('settings', 'displays'):
-        shell('settings-open', *(['niri'] if a.action == 'displays' else []))
+    elif a.action == 'settings': shell('settings-open')
     elif a.action == 'doctor': doctor()
     elif a.action == 'ssh':
         data = read(STATE / 'installation.json', {})

@@ -12,10 +12,10 @@ ca-certificates curl git python3 libudev-dev libgbm-dev libxkbcommon-dev libegl-
 libgles-dev libwayland-dev wayland-protocols libinput-dev libdbus-1-dev libsystemd-dev
 libseat-dev libpipewire-0.3-dev libpango1.0-dev libfreetype-dev libfontconfig-dev
 libcairo2-dev libharfbuzz-dev libglib2.0-dev libsecret-1-dev libsodium-dev
-libpam0g-dev libpolkit-agent-1-dev libpolkit-gobject-1-dev libcurl4-openssl-dev
+libpam0g-dev libpolkit-agent-1-dev libpolkit-gobject-1-dev libcurl4-gnutls-dev
 libwebp-dev libjxl-dev libsndfile1-dev librsvg2-dev libqalculate-dev libxml2-dev
 libmd4c-dev libtomlplusplus-dev libical-dev nlohmann-json3-dev libstb-dev
-libjemalloc-dev liblua5.4-dev hwdata liblcms2-dev libxcb-cursor-dev'''.split()
+libjemalloc-dev liblua5.4-dev hwdata liblcms2-dev libxcb-cursor-dev libffi-dev libexpat1-dev'''.split()
 
 def run(args, **kw):
     print('+', ' '.join(map(str, args)), flush=True)
@@ -64,11 +64,12 @@ def build(prefix):
     def meson(name, options=()):
         src = source(name); out = src / 'build-nerdi'
         args = ['meson', 'setup', out, src, '--prefix', prefix, '--libdir=lib', '--buildtype=release', '-Dwrap_mode=nodownload', *options]
-        if (out / 'build.ninja').exists(): args.append('--reconfigure')
+        if (out / 'build.ninja').exists(): args += ['--reconfigure', '--clearcache']
         run(args, env=env)
         run(['meson', 'compile', '-C', out, '-j', jobs], env=env)
         run(['meson', 'install', '-C', out, '--no-rebuild'], env=env)
 
+    meson('wayland', ['-Ddocumentation=false', '-Dtests=false'])
     meson('wayland-protocols', ['-Dtests=false'])
     meson('libdisplay-info')
     src = source('sdbus-cpp'); out = src / 'build-nerdi'

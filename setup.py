@@ -51,11 +51,15 @@ def shared():
         raise RuntimeError('Shared source has local changes; refusing to execute it')
     return dest
 
-def foundation(source, skip_packages=False, skip_plugins=False):
+def shared_bootstrap(source):
     spec = importlib.util.spec_from_file_location('nerdi_shared_bootstrap', source / 'bootstrap.py')
     module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
     # CachyOS uses the identical Arch package/tool path.
     module.os_family = family
+    return module
+
+def foundation(source, skip_packages=False, skip_plugins=False):
+    module = shared_bootstrap(source)
     module.main(['--apply', '--no-session', *(['--skip-packages'] if skip_packages else []), *(['--skip-plugins'] if skip_plugins else [])])
 
 def signature(path):
@@ -182,10 +186,12 @@ def main(argv=None):
     source = shared()
     if a.foundation_only: foundation(source, a.skip_packages, a.skip_plugins); return
     if not a.skip_packages:
-        if os_id == 'arch': runtime.run(['sudo', 'pacman', '-Syu', '--needed', '--noconfirm', *packages(os_id, a.skip_runtime)])
+        requested = packages(os_id, a.skip_runtime)
+        if not a.skip_foundation: requested = list(dict.fromkeys(requested + shared_bootstrap(source).PACKAGES[os_id]))
+        if os_id == 'arch': runtime.run(['sudo', 'pacman', '-Syu', '--needed', '--noconfirm', *requested])
         else:
             runtime.run(['sudo', 'apt-get', 'update'])
-            runtime.run(['sudo', 'apt-get', 'install', '-y', '--no-install-recommends', *packages(os_id, a.skip_runtime)])
+            runtime.run(['sudo', 'apt-get', 'install', '-y', '--no-install-recommends', *requested])
     prefix = a.runtime_prefix
     if not a.skip_runtime and os_id == 'ubuntu':
         prefix = prefix or HOME / '.local/opt/nerdi-runtime'
@@ -193,7 +199,7 @@ def main(argv=None):
             runtime.build(prefix)
     if prefix: os.environ['PATH'] = str(prefix / 'bin') + ':' + os.environ['PATH']
     validate()
-    if not a.skip_foundation: foundation(source, a.skip_packages, a.skip_plugins)
+    if not a.skip_foundation: foundation(source, True, a.skip_plugins)
     configure(source, prefix)
     if not a.skip_packages:
         runtime.run(['sudo', 'python3', ROOT / 'scripts/configure-session.py', '--apply'])

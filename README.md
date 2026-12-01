@@ -73,7 +73,7 @@ python3 setup.py --apply --foundation-only
 
 ## 調整・更新・復元
 
-Noctaliaの設定画面から透過、Dock、天気、モニター配置を調整できます。天気は初期値Tallinn、摂氏、30分更新です。**Settings → Location** で変更できます。IP位置推定は無効です。
+Noctaliaの設定画面から透過、Dock、天気、画面ごとの明るさを調整できます。モニター配置はNiriの `outputs.kdl` で指定します。天気は初期値Tallinn、摂氏、30分更新です。**Settings → Location** で変更できます。IP位置推定は無効です。
 
 設定の優先順位:
 
