@@ -2,11 +2,17 @@
 
 Niri + Noctalia。水色のアクセント、半透明の浮遊バー、自動表示Dock、20pxの角丸、16pxの余白。現在の壁紙・配色を使い、CachyOSのNiri設定の余白とアニメーションを取り入れています。
 
+![Nerdi Rice demo](docs/rice.gif)
+
+Niri + Noctaliaの実画面を分離セッションで撮影。Dock、Nvim・spf、横スクロール、Overview、ワークスペース切替、ランチャーを23秒にまとめています。[静止画](docs/screenshot.png)。
+
 Hyprland環境は [hyprnerd](https://github.com/hama6767/hyprnerd) に残し、こちらにはNiri用の設定と小さな補助コマンドだけを置きます。Noctalia 5はネイティブ版のため、この構成にQuickshellやDMSは不要です。
 
 ## インストール
 
 対象は **x86_64のArch / CachyOS、Ubuntu 24.04 / 26.04**。既存のHyprlandと併用できます。端末から実行してください。
+
+最小構成から始める場合は、先にGitとPythonを用意します（Ubuntu: `sudo apt-get install -y git python3`、Arch: `sudo pacman -Syu --needed git python`）。
 
 ```bash
 git clone https://github.com/hama6767/nerdi.git

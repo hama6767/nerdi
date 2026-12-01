@@ -34,13 +34,14 @@ environment {
 window-rule { geometry-corner-radius 20; clip-to-geometry true; }
 window-rule {
     match app-id="^(kitty|nerdi-terminal)$"
+    open-focused true
     draw-border-with-background false
-    background-effect { blur true; }
+    background-effect { blur true; xray false; }
 }
 window-rule {
     match app-id="(?i)^(firefox|google-chrome.*|chromium.*|vivaldi.*|brave.*)$"
     opacity 0.94
-    background-effect { blur true; }
+    background-effect { blur true; xray false; }
 }
 window-rule {
     match app-id="(?i)^(firefox|google-chrome.*|chromium.*|vivaldi.*|brave.*)$" is-active=false
@@ -51,10 +52,13 @@ window-rule {
     open-floating true
     default-column-width { fixed 1040; }
     default-window-height { fixed 760; }
-    background-effect { blur true; }
+    background-effect { blur true; xray false; }
 }
 layer-rule { match namespace="^noctalia-wallpaper"; place-within-backdrop true; }
-layer-rule { match namespace="^noctalia"; background-effect { blur true; }; }
+// Let Noctalia publish the exact blur regions of its visible surfaces.
+layer-rule { match namespace="^noctalia-"; background-effect { xray false; }; }
+layer-rule { match namespace="^noctalia-window-switcher$"; background-effect { blur true; xray false; }; }
+blur { passes 2; offset 3.0; noise 0.02; saturation 1.0; }
 // No focus-follows-mouse: keyboard monitor selection remains stable.
 include "nerdi-animations.kdl"
 include "outputs.kdl"
