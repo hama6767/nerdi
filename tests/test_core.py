@@ -1,0 +1,89 @@
+"""Small regression suite for the custom code; upstream features use native validation."""
+import importlib.util, json, pathlib, sys, tempfile, unittest
+from unittest.mock import patch
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / 'scripts'))
+import setup, cli
+
+class CoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
+        self.home = pathlib.Path(self.temp.name)
+        for module in (setup, cli):
+            for key, value in [('HOME', self.home), ('STATE', self.home / '.state')]:
+                change = patch.object(module, key, value); change.start(); self.addCleanup(change.stop)
+        change = patch.object(cli, 'RUNTIME', self.home); change.start(); self.addCleanup(change.stop)
+
+    def test_backup_restore_and_idempotence(self):
+        """既存ファイルとリンクの復元・再適用時の無変更"""
+        (self.home / 'old').write_text('before')
+        (self.home / 'link').symlink_to('old')
+        changes = setup.Changes()
+        for name in ('old', 'link', 'new'): changes.write(name, b'after', 0o755)
+        again = setup.Changes(); again.write('old', b'after', 0o755)
+        self.assertIsNone(again.folder)
+        setup.restore(changes.folder)
+        self.assertEqual((self.home / 'old').read_text(), 'before')
+        self.assertTrue((self.home / 'link').is_symlink())
+        self.assertFalse((self.home / 'new').exists())
+
+    def test_restore_refuses_edits_and_corruption_before_mutation(self):
+        """導入後の手編集・破損バックアップを上書きしない"""
+        for name in ('a', 'b'): (self.home / name).write_text('before')
+        changes = setup.Changes()
+        for name in ('a', 'b'): changes.write(name, b'after')
+        (self.home / 'b').write_text('user edit')
+        with self.assertRaises(RuntimeError): setup.restore(changes.folder)
+        self.assertEqual((self.home / 'a').read_text(), 'after')
+        (self.home / 'b').write_text('after')
+        (changes.folder / 'files/b').write_text('corrupt')
+        with self.assertRaises(ValueError): setup.restore(changes.folder)
+        self.assertEqual((self.home / 'a').read_text(), 'after')
+
+    def test_local_output_overrides_preserved(self):
+        """モニター配置と個別設定を再導入時も保持"""
+        (self.home / 'outputs.kdl').write_text('output "DP-1" {}')
+        changes = setup.Changes(); changes.write('outputs.kdl', b'', preserve=True)
+        self.assertIsNone(changes.folder)
+
+    @patch.object(cli, 'command')
+    @patch.object(cli.subprocess, 'run')
+    @patch.object(cli, 'niri')
+    @patch.object(cli.time, 'monotonic')
+    def test_browser_confirmation_is_window_and_time_specific(self, now, niri, notify, command):
+        """ブラウザーの二度押し確認・別ウィンドウ・時間切れ"""
+        niri.return_value = {'id': 42, 'app_id': 'firefox'}; now.return_value = 10
+        cli.close(); command.assert_not_called(); notify.assert_called_once()
+        now.return_value = 11; niri.return_value = {'id': 43, 'app_id': 'google-chrome'}
+        cli.close(); command.assert_not_called()
+        now.return_value = 15; cli.close(); command.assert_not_called()
+        now.return_value = 16; cli.close()
+        command.assert_called_once_with('niri', 'msg', 'action', 'close-window', '--id', '43')
+
+    @patch.object(cli, 'command')
+    @patch.object(cli, 'niri', return_value={'id': 7, 'app_id': 'kitty'})
+    def test_terminal_closes_once(self, niri, command):
+        """ターミナルは一度の操作で閉じる"""
+        cli.close(); command.assert_called_once()
+
+    @patch.object(cli, 'shell')
+    @patch.object(cli, 'niri')
+    def test_privacy_restores_each_connected_output(self, niri, shell):
+        """黒壁紙から各画面の元の壁紙へ復帰・切断画面にも対応"""
+        niri.return_value = {'DP-1': {}, 'HDMI-A-1': {}}
+        shell.side_effect = lambda *a: {'wallpaper-get': '/wall/default.png'}.get(a[0], '') if len(a) == 1 else ('/wall/' + a[1] + '.png' if a[0] == 'wallpaper-get' else '')
+        cli.privacy()
+        self.assertTrue((cli.STATE / 'privacy.json').exists())
+        shell.reset_mock(); niri.return_value = {'DP-1': {}}
+        cli.privacy()
+        self.assertEqual(shell.call_args_list, [unittest.mock.call('wallpaper-set', '/wall/default.png'), unittest.mock.call('wallpaper-set', 'DP-1', '/wall/DP-1.png')])
+        self.assertFalse((cli.STATE / 'privacy.json').exists())
+
+    def test_foundation_calls_same_bootstrap_without_current_session_changes(self):
+        """Hyprnerdと同じ導入処理・現セッションを再起動しない"""
+        (self.home / 'bootstrap.py').write_text('import json, pathlib\ndef main(args):\n pathlib.Path(__file__).with_name("args.json").write_text(json.dumps(args))\n')
+        setup.foundation(self.home, True, True)
+        self.assertEqual(json.loads((self.home / 'args.json').read_text()), ['--apply', '--no-session', '--skip-packages', '--skip-plugins'])
+
+if __name__ == '__main__': unittest.main()

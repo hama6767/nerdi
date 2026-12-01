@@ -1,0 +1,125 @@
+[shell]
+setup_wizard_enabled = false
+font_family = "Noto Sans"
+time_format = "{:%H:%M}"
+date_format = "%m/%d (%a)"
+telemetry_enabled = false
+polkit_agent = true
+settings_window_translucent = true
+clipboard_enabled = true
+
+[shell.animation]
+enabled = true
+speed = 1.0
+
+[shell.panel]
+transparency_mode = "glass"
+borders = true
+border_color = "outline_variant"
+border_width = 1.0
+launcher_placement = "floating"
+launcher_position = "center"
+
+[shell.launcher]
+layout = "simple"
+default_view = "recent"
+show_navigation_labels = false
+fetch_exchange_rates = false
+
+[theme]
+mode = "dark"
+source = "custom"
+custom_palette = "Nerdi"
+
+[theme.templates]
+enable_builtin_templates = false
+enable_community_templates = false
+
+[wallpaper]
+enabled = true
+fill_mode = "crop"
+transition = ["fade"]
+transition_duration = 300
+directory = "@HOME@/Pictures/wallpapers"
+
+[wallpaper.default]
+path = "@HOME@/.local/share/nerdi/wallpaper.png"
+
+[bar.main]
+layer = "auto"
+position = "top"
+thickness = 36
+background_opacity = 0.72
+compositor_blur = true
+radius = 18
+margin_ends = 12
+margin_edge = 10
+padding = 12
+widget_spacing = 6
+shadow = true
+reserve_space = true
+start = ["launcher", "workspaces", "active_window"]
+center = ["clock", "weather"]
+end = ["tray", "notifications", "network", "bluetooth", "volume", "battery", "control-center"]
+
+[widget.workspaces]
+style = "focus_hint"
+show_labels = true
+show_icons = true
+label_source = "id"
+max_label_chars = 2
+monitors = []
+hide_when_empty = false
+focused_output_only = true
+focused_color = "primary"
+occupied_color = "secondary"
+empty_color = "surface_container"
+show_tooltip = false
+
+[dock]
+enabled = true
+position = "bottom"
+icon_size = 42
+background_opacity = 0.68
+compositor_blur = true
+radius = 20
+margin_edge = 8
+shadow = true
+auto_hide = true
+reserve_space = false
+layer = "overlay"
+magnification = true
+magnification_scale = 1.2
+active_monitor_only = true
+show_instance_count = true
+pinned = ["nerdi-terminal", "firefox", "org.kde.dolphin"]
+
+[weather]
+enabled = true
+refresh_minutes = 30
+unit = "celsius"
+effects = false
+
+[location]
+auto_locate = false
+address = "Tallinn"
+
+[audio]
+enable_sounds = false
+
+[osd]
+background_opacity = 0.78
+
+[lockscreen]
+wallpaper = "@HOME@/.local/share/nerdi/black.png"
+blurred_desktop = false
+
+[idle.behavior.lock]
+timeout = 600
+action = "lock"
+enabled = true
+
+[idle.behavior.screen-off]
+timeout = 660
+action = "screen_off"
+enabled = true

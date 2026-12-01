@@ -1,0 +1,101 @@
+name: 検証
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nerdi-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    outputs:
+      foundation: ${{ steps.scope.outputs.foundation }}
+      runtime: ${{ steps.scope.outputs.runtime }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {fetch-depth: 0, persist-credentials: false}
+      - id: scope
+        run: python3 scripts/ci-scope.py
+  checks:
+    name: 回帰テスト / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - run: python3 scripts/check.py
+  arch:
+    name: Arch / Niri・Noctalia実設定
+    runs-on: ubuntu-24.04
+    container: archlinux:base
+    timeout-minutes: 10
+    steps:
+      - run: pacman -Syu --noconfirm --needed git python niri noctalia
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - run: python3 scripts/check.py --native
+  foundation:
+    name: 共通ツール導入 / ${{ matrix.os }}
+    needs: scope
+    if: needs.scope.outputs.foundation == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .cache/hyprnerd-*
+          key: foundation-${{ runner.os }}-${{ hashFiles('dependencies.lock.json') }}
+      - name: Nvim・LazyVim・LazyGit・LazyDon・spf・Atuin・Mozcを導入
+        run: python3 setup.py --apply --foundation-only
+      - name: 共通の実コマンド検査を再利用
+        run: python3 -c 'import setup, subprocess; subprocess.run(["python3", str(setup.shared() / "scripts/check-foundation.py")], check=True)'
+      - name: 再実行時の設定保持
+        run: python3 setup.py --apply --foundation-only --skip-packages --skip-plugins
+      - name: 日本語の実行結果
+        if: always()
+        run: |
+          echo '## 共通ツールの導入確認' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Nvim・LazyVim・相対行番号・LazyGit・LazyDon・spfの終了時cd・Atuin・Mozc・Ctrl+Space。各ステップの成否はジョブ一覧に表示します。' >> "$GITHUB_STEP_SUMMARY"
+  runtime:
+    name: ネイティブビルド / ${{ matrix.os }}
+    needs: scope
+    if: needs.scope.outputs.runtime == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - name: ビルド依存を導入
+        run: |
+          sudo apt-get update -qq
+          python3 scripts/runtime.py --packages | xargs sudo apt-get install -y --no-install-recommends
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .cache
+          key: native-${{ matrix.os }}-${{ hashFiles('dependencies.lock.json', 'scripts/runtime.py') }}
+      - name: 固定ソースの検証・専用ライブラリをビルド
+        run: python3 scripts/runtime.py --prefix "$PWD/.cache/runtime"
+      - name: 実バイナリで設定検証
+        run: PATH="$PWD/.cache/runtime/bin:$PATH" python3 scripts/check.py --native
+      - name: 日本語の実行結果
+        if: always()
+        run: |
+          echo '## ネイティブビルド' >> "$GITHUB_STEP_SUMMARY"
+          echo 'SHA-256検証・Niri/Noctalia/Xwayland Satelliteのビルド・実バイナリによる設定検証。関連ファイル変更時だけ実行し、同じ依存の成果物をキャッシュします。' >> "$GITHUB_STEP_SUMMARY"

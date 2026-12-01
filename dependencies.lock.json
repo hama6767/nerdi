@@ -1,0 +1,58 @@
+{
+  "architecture": "x86_64",
+  "foundation": {
+    "repository": "https://github.com/hama6767/hyprnerd.git",
+    "commit": "4ee230a3baf8ba5113b0803da25212ea0d05cc05"
+  },
+  "sources": {
+    "niri": {
+      "version": "26.04",
+      "url": "https://codeload.github.com/niri-wm/niri/tar.gz/refs/tags/v26.04",
+      "sha256": "134c602d8e0d53413a52d6cd58f9ce7e79a07d03288ee0a51ba1abd5db1b1ad9"
+    },
+    "noctalia": {
+      "version": "5.6.0",
+      "url": "https://github.com/noctalia-dev/noctalia/releases/download/v5.6.0/noctalia-v5.6.0.tar.gz",
+      "sha256": "13389cfe443dcb1c0af351b0826df762b08cccabeeea9d6daf7ed1bfb2e7c855"
+    },
+    "libdisplay-info": {
+      "version": "0.3.0",
+      "url": "https://gitlab.freedesktop.org/emersion/libdisplay-info/-/archive/0.3.0/libdisplay-info-0.3.0.tar.gz",
+      "sha256": "2b467e3336aec63819d6aca28d7310d3dc7415b2b3a3c3a5aec9d3727053c078"
+    },
+    "sdbus-cpp": {
+      "version": "2.1.0",
+      "url": "https://codeload.github.com/Kistler-Group/sdbus-cpp/tar.gz/refs/tags/v2.1.0",
+      "sha256": "6025e5dc6cddd532ff960d14e68ced5f42a1916b23a73fea6bcb437f06992eaf"
+    },
+    "wireplumber": {
+      "version": "0.5.11",
+      "url": "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.11/wireplumber-0.5.11.tar.gz",
+      "sha256": "6edd0732741eec2a59a3ffa7d3fe0fc7dbf16dbdf6c38a9cdb977d7491e6008e"
+    },
+    "wayland-protocols": {
+      "version": "1.45",
+      "url": "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/archive/1.45/wayland-protocols-1.45.tar.gz",
+      "sha256": "460dad72a6c84b2a7d80745bee43d96ba117f4e3dfc4d7c45f83f66469ea27df"
+    },
+    "rust": {
+      "version": "1.90.0",
+      "url": "https://static.rust-lang.org/dist/rust-1.90.0-x86_64-unknown-linux-gnu.tar.xz",
+      "sha256": "bff8974f2d3ee6c0e6ac926b533f65bbdd3697d2c2b925bdae5f45b9eed10a67"
+    },
+    "xwayland-satellite": {
+      "version": "0.8.3",
+      "url": "https://codeload.github.com/Supreeeme/xwayland-satellite/tar.gz/refs/tags/v0.8.3",
+      "sha256": "8b32873d7d740143ce9efa3cfb43c17d0176b89d2e8ffaa497db709f154fc478"
+    },
+    "stb": {
+      "version": "6b5799bae8a1fe3792691ef4b72ae26434c3e799",
+      "url": "https://codeload.github.com/nothings/stb/tar.gz/6b5799bae8a1fe3792691ef4b72ae26434c3e799",
+      "sha256": "87e9ecd2d2e0cb8fa35bf5a93ea6ca3999595ea4f0a4738ed1aac0a34cbd4da9"
+    }
+  },
+  "cachyos": {
+    "repository": "https://github.com/CachyOS/cachyos-niri-settings",
+    "commit": "114bce2cc341eeeb8e88e51d6e4437647d6fb047"
+  }
+}
