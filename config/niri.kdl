@@ -6,12 +6,12 @@ input {
     warp-mouse-to-focus mode="center-xy"
 }
 layout {
-    gaps 16
+    gaps 12
     background-color "transparent"
     center-focused-column "never"
     default-column-width { proportion 0.5; }
     preset-column-widths { proportion 0.33333; proportion 0.5; proportion 0.66667; }
-    focus-ring { width 2; active-color "#72C8C8"; inactive-color "#334447"; }
+    focus-ring { width 2; active-color "#72C8C8"; inactive-color "#18615F"; }
     border { off; }
 }
 prefer-no-csd
@@ -31,21 +31,35 @@ environment {
     VISUAL "nvim"
     TERMINAL "nerdi-terminal"
 }
-window-rule { geometry-corner-radius 8; clip-to-geometry true; }
 window-rule {
-    match app-id="^(kitty|nerdi-terminal)$"
-    open-focused true
+    geometry-corner-radius 8
+    clip-to-geometry true
     draw-border-with-background false
     background-effect { blur true; xray false; }
 }
+// Hyprland uses a 0.9 global inactive multiplier; Niri needs the final alpha.
+window-rule { match is-active=false; opacity 0.9; }
 window-rule {
-    match app-id="(?i)^(firefox|google-chrome.*|chromium.*|vivaldi.*|brave.*)$"
-    opacity 0.94
-    background-effect { blur true; xray false; }
+    match app-id="(?i)^(kitty|nerdi-terminal|kitty-dropterm|kool-preview|Alacritty)$"
+    open-focused true
+    // Whole-window opacity also covers LazyDon and other TUI-drawn backgrounds.
+    opacity 0.8
 }
 window-rule {
-    match app-id="(?i)^(firefox|google-chrome.*|chromium.*|vivaldi.*|brave.*)$" is-active=false
-    opacity 0.86
+    match app-id="(?i)^(kitty|nerdi-terminal|kitty-dropterm|kool-preview|Alacritty)$" is-active=false
+    opacity 0.63
+}
+window-rule {
+    match app-id="(?i)^(firefox.*|org.mozilla.firefox|brave.*|zen.*|google-chrome.*|chromium.*|vivaldi.*|microsoft-edge.*|dolphin|org.kde.dolphin|thunar|org.gnome.Nautilus|code|code-url-handler|VSCode|jetbrains-.*|VSCodium|codium-url-handler|code-oss)$"
+    opacity 0.9
+}
+window-rule {
+    match app-id="(?i)^(google-chrome.*|chromium.*|vivaldi.*|microsoft-edge.*|dolphin|org.kde.dolphin|thunar|org.gnome.Nautilus|code|code-url-handler|VSCode|jetbrains-.*)$" is-active=false
+    opacity 0.72
+}
+window-rule {
+    match app-id="(?i)^(firefox.*|org.mozilla.firefox|brave.*|zen.*|VSCodium|codium-url-handler|code-oss)$" is-active=false
+    opacity 0.63
 }
 window-rule {
     match app-id="dev.noctalia.Noctalia"
@@ -84,8 +98,8 @@ binds {
     Mod+N { spawn "noctalia" "msg" "panel-toggle" "notifications"; }
     Mod+L { focus-column-or-monitor-right; }
     Mod+H hotkey-overlay-title="選択：H/J/K/L・矢印" { focus-column-or-monitor-left; }
-    Mod+J { focus-window-or-monitor-down; }
-    Mod+K { focus-window-or-monitor-up; }
+    Mod+J hotkey-overlay-title="下へ選択（Overviewでは次のワークスペースまで）" { spawn "nerdi" "focus" "down"; }
+    Mod+K hotkey-overlay-title="上へ選択（Overviewでは前のワークスペースまで）" { spawn "nerdi" "focus" "up"; }
     Mod+Left { focus-column-or-monitor-left; }
     Mod+Right { focus-column-or-monitor-right; }
     Mod+Up { focus-window-or-monitor-up; }
@@ -149,8 +163,8 @@ binds {
     Mod+Alt+Down { set-window-height "+50"; }
     Mod+C hotkey-overlay-title="列を中央へ" { center-column; }
     Mod+W hotkey-overlay-title="列のタブ表示を切替" { toggle-column-tabbed-display; }
-    Mod+BracketLeft { consume-or-expel-window-left; }
-    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+G hotkey-overlay-title="右隣のタイルを今の列に引き込む" { consume-window-into-column; }
+    Mod+Shift+G hotkey-overlay-title="列の一番下のタイルを右の独立列へ出す" { expel-window-from-column; }
     Mod+Shift+S { screenshot; }
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }

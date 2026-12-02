@@ -67,6 +67,18 @@ class CoreTests(unittest.TestCase):
         """ターミナルは一度の操作で閉じる"""
         cli.close(); command.assert_called_once()
 
+    @patch.object(cli, 'command')
+    @patch.object(cli, 'niri')
+    def test_vim_focus_tracks_overview_without_changing_normal_monitor_navigation(self, niri, command):
+        """Vim上下操作はOverviewでワークスペース、通常時は隣の画面へ移動"""
+        for opened, scope in ((False, 'monitor'), (True, 'workspace')):
+            for direction in ('up', 'down'):
+                with self.subTest(overview=opened, direction=direction):
+                    niri.return_value = {'is_open': opened}
+                    cli.main(['focus', direction])
+                    niri.assert_called_with('overview-state')
+                    command.assert_called_with('niri', 'msg', 'action', 'focus-window-or-' + scope + '-' + direction)
+
     @patch.object(cli, 'shell')
     @patch.object(cli, 'niri')
     def test_privacy_restores_each_connected_output(self, niri, shell):

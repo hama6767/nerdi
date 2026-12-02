@@ -14,6 +14,11 @@ def command(*args):
 def niri(name): return json.loads(command('niri', 'msg', '--json', name))
 def shell(*args): return command('noctalia', 'msg', *args)
 
+def focus(direction):
+    # Match Overview's native arrow keys without intercepting normal typing.
+    scope = 'workspace' if niri('overview-state')['is_open'] else 'monitor'
+    command('niri', 'msg', 'action', 'focus-window-or-' + scope + '-' + direction)
+
 def atomic(path, value):
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     temp = path.with_suffix('.tmp')
@@ -82,8 +87,11 @@ def doctor():
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action', choices=['shell', 'close', 'privacy', 'settings', 'doctor', 'ssh', 'rollback'])
+    p.add_argument('action', choices=['shell', 'close', 'privacy', 'focus', 'settings', 'doctor', 'ssh', 'rollback'])
     a, rest = p.parse_known_args(argv)
+    if a.action == 'focus':
+        if rest not in (['up'], ['down']): p.error('focus requires up or down')
+        return focus(rest[0])
     if a.action == 'shell':
         if not os.environ.get('NIRI_SOCKET'): raise SystemExit('Start Nerdi from its login session.')
         os.environ.pop('HYPRLAND_INSTANCE_SIGNATURE', None)

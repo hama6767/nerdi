@@ -1,12 +1,12 @@
 # nerdi
 
-Niri + Noctalia。水色のアクセント、半透明の浮遊バー、自動表示Dock、8pxの角丸、16pxの余白。現在の壁紙・配色を使い、CachyOSのNiri設定の余白とアニメーションを取り入れています。
+Niri + Noctalia。水色のアクセント、半透明の浮遊バー、自動表示Dock、8pxの角丸、12pxの余白。Hyprnerdの壁紙・配色・アプリ別透過と、CachyOS由来のアニメーションを使います。
 
 ![Nerdi Rice demo](docs/rice.gif)
 
 Niri + Noctaliaの実画面を分離セッションで撮影。Dock、Nvim・spf、横スクロール、Overview、ワークスペース切替、ランチャーを23秒にまとめています。[静止画](docs/screenshot.png)。
 
-ウィンドウの角丸は8px。spfの背景透過も有効にしています。Kittyとspfの背景は不透明度82%、Firefox等のブラウザーは選択中94%・非選択中86%です。
+端末のウィンドウ全体を選択中80%・非選択中63%の不透明度にしています。LazyDon・LazyGitなどが独自に描く背景も透けます。KittyはHyprnerdと同じ黒背景・背景不透明度90%・内側余白4pxで、Nvimとspfの背景透過も有効です。Firefoxは90% / 63%、Chrome・Vivaldi・Dolphinは90% / 72%。ANSI配色は赤・緑・黄の意味を保ち、水色だけデスクトップのアクセントに揃えます。非選択時はHyprland側の全体不透明度90%の乗算も含めた値です。全画面時はNiri標準でウィンドウ全体への透過を解除します。
 
 Hyprland環境は [hyprnerd](https://github.com/hama6767/hyprnerd) に残し、こちらにはNiri用の設定と小さな補助コマンドだけを置きます。Noctalia 5はネイティブ版のため、この構成にQuickshellやDMSは不要です。
 
@@ -75,12 +75,14 @@ python3 setup.py --apply --foundation-only
 |Super+R / Super+Shift+R|列幅プリセットを順送り / 逆送り|
 |Super+Ctrl+R|高さを自動に戻す|
 |Super+左ドラッグ / 右ドラッグ|ウィンドウ移動 / サイズ変更（Niri標準）|
+|Super+G|右隣の列の先頭タイルを、今の列の一番下へ引き込む|
+|Super+Shift+G|今の列の一番下のタイルを、右の独立した列へ出す|
 |Super+Tab / Super+Shift+Tab|現在の画面のワークスペースを切替|
 |Super+U・PageDown / Super+I・PageUp|次 / 前のワークスペース（Niri標準）|
 |Super+Ctrl+U・PageDown / Super+Ctrl+I・PageUp|列を次 / 前のワークスペースへ移動|
 |Super+Ctrl+左右 / Super+ホイール上下|ワークスペース切替（Hyprland互換）|
 |Super+1…9 / Super+Shift+1…9|ワークスペース選択 / ウィンドウ移動|
-|Super+A / Super+O|Overview|
+|Super+A / Super+O|Overview。Super+H/J/K/Lで選択、Enter/Escで戻る|
 |Super+F / Super+Shift+F|列を最大化 / 全画面（Niri標準）|
 |Super+Alt+Space|自由配置・タイルを切替（Hyprland互換）|
 |Super+Shift+V|自由配置とタイルの間でフォーカスを切替|
@@ -98,7 +100,9 @@ python3 setup.py --apply --foundation-only
 |Ctrl+Alt+Delete|ログアウト（確認あり）|
 |Alt+Tab / Alt+Shift+Tab|ウィンドウ切替|
 
-タイルが列に1枚だけの場合、高さは画面いっぱいになります。高さを配分するには `Super+[` / `Super+]` で同じ列にまとめ、独立して縦横のサイズを変えたい場合は `Super+Alt+Space` で自由配置へ切り替えてください。
+タイルが列に1枚だけの場合、高さは画面いっぱいになります。`Super+G` で右隣の列からタイルを引き込み、同じ列のタイル間で高さを配分できます。`Super+Shift+G` は列の一番下のタイルを外へ出します。右隣がない場合の引き込み、1枚しかない列からの分離は何もしません。以前の `Super+[` / `Super+]` の兼用操作は廃止しました。独立して縦横のサイズを変えたい場合は `Super+Alt+Space` で自由配置へ切り替えてください。
+
+Overviewでも **Superを押しながらH/J/K/L** で操作します。H/Lは左右の列、J/Kは列内の上下を選び、端まで進むと次・前のワークスペースへ移ります。通常画面のJ/Kは列内の上下を選び、端では隣のモニターへ移ります。修飾なしのH/J/K/Lは通常の文字入力を維持し、OverviewではNiri標準の矢印キーも使えます。
 
 別のデスクトップ内でNiriをウィンドウとして起動した場合、Niri標準では上表の `Super` が `Alt` になります。ログイン画面からNerdiを選んだ通常のセッションではWindowsキーを使います。
 
