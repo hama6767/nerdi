@@ -5,6 +5,8 @@ import argparse, fcntl, json, os, pathlib, re, subprocess, sys, time
 HOME = pathlib.Path.home()
 STATE = HOME / '.local/state/nerdi'
 RUNTIME = pathlib.Path(os.environ.get('XDG_RUNTIME_DIR', '/run/user/' + str(os.getuid())))
+SESSION_ENTRY = pathlib.Path('/usr/share/wayland-sessions/nerdi.desktop')
+SESSION_LAUNCHER = pathlib.Path('/usr/local/bin/nerdi-session')
 
 def command(*args):
     return subprocess.check_output(args, text=True, timeout=10).strip()
@@ -53,14 +55,26 @@ def privacy():
         except Exception:
             path.unlink(missing_ok=True); raise
 
+def session_issues():
+    issues = []
+    if not SESSION_ENTRY.is_file() or not os.access(SESSION_LAUNCHER, os.X_OK):
+        issues.append('Nerdiのログイン項目が未登録です。sudo python3 scripts/configure-session.py --apply をリポジトリ内で実行してください')
+    for name in ('nerdi-session', 'niri-session', 'nerdi-niri'):
+        if not os.access(HOME / '.local/bin' / name, os.X_OK):
+            issues.append('セッション起動ファイルがありません: ' + name)
+    return issues
+
 def doctor():
     import shutil
-    missing = []
+    missing = session_issues()
+    for binary in ('nerdi-terminal', 'dolphin', 'fcitx5-remote'):
+        if not shutil.which(binary): missing.append(binary + ': 未導入')
     for binary in ('niri', 'noctalia', 'nvim', 'lazygit', 'lazydon', 'spf', 'atuin'):
         if not shutil.which(binary):
             missing.append(binary); print(binary + ': 未導入'); continue
         result = subprocess.run([binary, '--help' if binary == 'lazydon' else '--version'], capture_output=True, text=True, timeout=15)
-        print(binary + ': ' + (result.stdout or result.stderr).splitlines()[0])
+        output = (result.stdout or result.stderr).splitlines()
+        print(binary + ': ' + (output[0] if output else '終了コード ' + str(result.returncode)))
         if result.returncode: missing.append(binary)
     if missing: raise SystemExit('確認が必要: ' + ', '.join(missing))
     subprocess.run(['niri', 'validate'], check=True)

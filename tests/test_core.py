@@ -86,4 +86,17 @@ class CoreTests(unittest.TestCase):
         setup.foundation(self.home, True, True)
         self.assertEqual(json.loads((self.home / 'args.json').read_text()), ['--apply', '--no-session', '--skip-packages', '--skip-plugins'])
 
+    def test_incomplete_login_registration_is_reported(self):
+        """ログイン項目・実行権限の不足を起動可能と判定しない"""
+        entry = self.home / 'nerdi.desktop'; launcher = self.home / 'system-launcher'
+        with patch.object(cli, 'SESSION_ENTRY', entry), patch.object(cli, 'SESSION_LAUNCHER', launcher):
+            self.assertTrue(cli.session_issues())
+            entry.write_text('[Desktop Entry]\n')
+            paths = [launcher, *(self.home / '.local/bin' / name for name in ('nerdi-session', 'niri-session', 'nerdi-niri'))]
+            for path in paths:
+                path.parent.mkdir(parents=True, exist_ok=True); path.write_text('#!/bin/sh\n'); path.chmod(0o755)
+            self.assertEqual(cli.session_issues(), [])
+            launcher.chmod(0o644)
+            self.assertTrue(cli.session_issues())
+
 if __name__ == '__main__': unittest.main()

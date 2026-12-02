@@ -212,6 +212,9 @@ def main(argv=None):
     if not a.skip_packages:
         runtime.run(['sudo', 'python3', ROOT / 'scripts/configure-session.py', '--apply'])
         runtime.run(['sudo', 'python3', source / 'scripts/configure-login.py', '--apply'])
+    import cli
+    issues = cli.session_issues()
+    if issues: raise SystemExit('Desktop configured, but login setup is incomplete:\n' + '\n'.join(issues))
     print('Ready. Select Nerdi (Niri + Noctalia) at the next login. Your current session stays running.')
 
 if __name__ == '__main__': main()

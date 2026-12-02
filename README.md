@@ -55,29 +55,52 @@ python3 setup.py --apply --foundation-only
 
 ## 操作
 
+`Super` はWindowsキーです。フォーカス・移動・サイズ変更はNiri標準の操作を基本にし、ファイラー起動や方向キーでのサイズ変更はHyprlandと同じキーも使えます。`Super+Shift+H` に主な操作を表示します。
+
 |キー|動作|
 |---|---|
-|Super+Enter|ターミナル（Kittyの同一プロセスを再利用）|
+|Super+Enter / Super+T|ターミナル（Kittyの同一プロセスを再利用）|
 |Super+D / Space|アプリ検索|
+|Super+E|ファイラー（Dolphin）|
+|Super+Ctrl+E|spf。終了後も選んだディレクトリで端末を継続|
+|Super+B|Firefox|
 |Super+H/J/K/L / 矢印|ウィンドウ選択。端では隣のモニターへ|
 |Super+Shift+左右|列を移動。端では隣のモニターへ|
 |Super+Shift+上下|列内のウィンドウを上下移動|
-|Super+Ctrl+H/J/K/L|列・ウィンドウ移動のVim版|
-|Super+Ctrl+Shift+矢印|選択した列またはウィンドウを別モニターへ|
-|Super+Tab / Shift+Tab|現在の画面のワークスペースを切替|
+|Super+Ctrl+H/J/K/L|列・ウィンドウを移動（Vim）|
+|Super+Ctrl+Shift+H/J/K/L / 矢印|選択した列またはウィンドウを別モニターへ|
+|Super+Alt+H/J/K/L / 矢印|サイズ変更。H/左で幅を縮小、L/右で拡大、K/上で高さを縮小、J/下で拡大|
+|Super+- / =|列幅を10%ずつ変更（Niri標準）|
+|Super+Shift+- / =|高さを10%ずつ変更（Niri標準）|
+|Super+R / Super+Shift+R|列幅プリセットを順送り / 逆送り|
+|Super+Ctrl+R|高さを自動に戻す|
+|Super+左ドラッグ / 右ドラッグ|ウィンドウ移動 / サイズ変更（Niri標準）|
+|Super+Tab / Super+Shift+Tab|現在の画面のワークスペースを切替|
+|Super+U・PageDown / Super+I・PageUp|次 / 前のワークスペース（Niri標準）|
+|Super+Ctrl+U・PageDown / Super+Ctrl+I・PageUp|列を次 / 前のワークスペースへ移動|
+|Super+Ctrl+左右 / Super+ホイール上下|ワークスペース切替（Hyprland互換）|
 |Super+1…9 / Super+Shift+1…9|ワークスペース選択 / ウィンドウ移動|
-|Super+A|Overview|
-|Super+F / Shift+F|全画面 / 自由配置|
-|Super+R / C / W|列幅 / 中央へ / タブ表示|
+|Super+A / Super+O|Overview|
+|Super+F / Super+Shift+F|列を最大化 / 全画面（Niri標準）|
+|Super+Alt+Space|自由配置・タイルを切替（Hyprland互換）|
+|Super+Shift+V|自由配置とタイルの間でフォーカスを切替|
+|Super+C / Super+W|列を中央へ / タブ表示|
 |Super+Q|閉じる。Firefox/Chrome/Vivaldi等は同じ窓で3秒以内に2回|
 |Super+Shift+M|黒壁紙へ切替。もう一度で元の各画面の壁紙へ|
-|Super+Shift+H|ショートカット表示|
-|Super+,|Noctalia設定|
+|Super+Shift+H / Super+Shift+/|ショートカット表示|
+|Super+, / Super+Shift+E|Noctalia設定|
 |Super+Ctrl+B|コントロールセンター|
 |Super+V / N|クリップボード / 通知|
 |Super+Shift+S / Print|範囲スクリーンショット|
-|Super+Escape|ロック（黒背景）|
+|Ctrl+Print / Alt+Print|画面全体 / 選択中のウィンドウを撮影|
+|Super+Escape / Ctrl+Alt+L|ロック（黒背景）|
+|Super+Ctrl+Escape|リモート操作アプリ等によるショートカットの占有を切替|
+|Ctrl+Alt+Delete|ログアウト（確認あり）|
 |Alt+Tab / Alt+Shift+Tab|ウィンドウ切替|
+
+タイルが列に1枚だけの場合、高さは画面いっぱいになります。高さを配分するには `Super+[` / `Super+]` で同じ列にまとめ、独立して縦横のサイズを変えたい場合は `Super+Alt+Space` で自由配置へ切り替えてください。
+
+別のデスクトップ内でNiriをウィンドウとして起動した場合、Niri標準では上表の `Super` が `Alt` になります。ログイン画面からNerdiを選んだ通常のセッションではWindowsキーを使います。
 
 ## 調整・更新・復元
 
@@ -98,6 +121,16 @@ nerdi doctor
 直前のデスクトップ設定へ戻すには `nerdi rollback`。バックアップは `~/.local/state/nerdi/backups/`。導入後に手編集されたファイルは上書きせず停止します。共通ツール側のバックアップは `~/.local/state/hyprnerd/bootstrap-backups/` にあります。復元はデスクトップ設定が対象で、OSパッケージのアンインストールは行いません。
 
 開発用の `--skip-packages` はシステムへの変更を省きます。`--skip-runtime --runtime-prefix PATH` で事前ビルド済みランタイムを利用できます。これらの省略オプションでは、必要なパッケージとログインセッション登録を別途用意してください。
+
+ログイン画面にNerdiが出ない場合は `nerdi doctor` を実行してください。ログイン項目・起動ファイル・Noctaliaの共有ライブラリ不足も確認します。Ubuntu/Kubuntuでシステムへの登録を後回しにした場合は、リポジトリ内から次を実行します。
+
+```bash
+sudo apt-get install -y --no-install-recommends --no-remove libjemalloc2 xdg-desktop-portal-gnome
+sudo python3 scripts/configure-session.py --apply
+nerdi doctor
+```
+
+セッション名は **Nerdi (Niri + Noctalia)** です。登録操作だけでは今のデスクトップは切り替わりません。次回ログイン時に選択してください。`--skip-packages` を使った場合も、ログイン登録が未完了ならセットアップは完了扱いにしません。
 
 ## 検証
 
