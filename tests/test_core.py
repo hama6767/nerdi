@@ -84,13 +84,43 @@ class CoreTests(unittest.TestCase):
     def test_privacy_restores_each_connected_output(self, niri, shell):
         """黒壁紙から各画面の元の壁紙へ復帰・切断画面にも対応"""
         niri.return_value = {'DP-1': {}, 'HDMI-A-1': {}}
-        shell.side_effect = lambda *a: {'wallpaper-get': '/wall/default.png'}.get(a[0], '') if len(a) == 1 else ('/wall/' + a[1] + '.png' if a[0] == 'wallpaper-get' else '')
+        images = {'default': '/wall/current image.png', 'DP-1': '/wall/DP-1.png', 'HDMI-A-1': '/wall/HDMI-A-1.png'}
+        def ipc(action, *args):
+            if action == 'wallpaper-get': return images[args[0] if args else 'default']
+            if len(args) == 1: images.update({key: args[0] for key in images})
+            else: images[args[0]] = args[1]
+            return 'ok'
+        shell.side_effect = ipc
         cli.privacy()
         self.assertTrue((cli.STATE / 'privacy.json').exists())
         shell.reset_mock(); niri.return_value = {'DP-1': {}}
         cli.privacy()
-        self.assertEqual(shell.call_args_list, [unittest.mock.call('wallpaper-set', '/wall/default.png'), unittest.mock.call('wallpaper-set', 'DP-1', '/wall/DP-1.png')])
+        writes = [call for call in shell.call_args_list if call.args[0] == 'wallpaper-set']
+        self.assertEqual(writes, [unittest.mock.call('wallpaper-set', '/wall/current image.png'), unittest.mock.call('wallpaper-set', 'DP-1', '/wall/DP-1.png')])
         self.assertFalse((cli.STATE / 'privacy.json').exists())
+
+    @patch.object(cli, 'shell')
+    @patch.object(cli, 'niri', return_value={'DP-1': {}, 'HDMI-A-1': {}})
+    def test_privacy_uses_new_selection_and_retains_hidden_monitor(self, niri, shell):
+        """黒表示中に選び直した壁紙を保存し、他画面の復元先と失敗時の情報を保持"""
+        cli.atomic(cli.STATE / 'privacy.json', {'default': '/wall/old.png', 'outputs': {'DP-1': '/wall/old-DP.png', 'HDMI-A-1': '/wall/HDMI.png'}})
+        black = str(self.home / '.local/share/nerdi/black.png')
+        def ipc(action, *args):
+            if action == 'wallpaper-get': return '/wall/new selection.png' if args == ('DP-1',) else black
+            raise RuntimeError('wallpaper service stopped')
+        shell.side_effect = ipc
+        with self.assertRaises(RuntimeError): cli.privacy()
+        self.assertEqual(json.loads((cli.STATE / 'privacy.json').read_text()),
+                         {'default': '/wall/old.png', 'outputs': {'DP-1': '/wall/new selection.png', 'HDMI-A-1': '/wall/HDMI.png'}})
+        shell.assert_called_with('wallpaper-set', black)
+
+    @patch.object(cli, 'shell', return_value='')
+    @patch.object(cli, 'niri', return_value={'DP-1': {}})
+    def test_privacy_does_not_replace_missing_wallpaper_with_bundled_image(self, niri, shell):
+        """壁紙の取得失敗時は固定画像を復元先にせず変更を中断"""
+        with self.assertRaises(RuntimeError): cli.privacy()
+        self.assertFalse((cli.STATE / 'privacy.json').exists())
+        self.assertTrue(all(call.args[0] == 'wallpaper-get' for call in shell.call_args_list))
 
     def test_foundation_calls_same_bootstrap_without_current_session_changes(self):
         """Hyprnerdと同じ導入処理・現セッションを再起動しない"""

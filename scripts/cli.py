@@ -47,18 +47,26 @@ def close():
 def privacy():
     path = STATE / 'privacy.json'
     old = read(path, None)
-    if old:
+    black = str(HOME / '.local/share/nerdi/black.png')
+    outputs = niri('outputs')
+    current = {'default': shell('wallpaper-get'),
+               'outputs': {name: shell('wallpaper-get', name) for name in outputs}}
+    if not current['default'] or any(not image for image in current['outputs'].values()):
+        raise RuntimeError('現在の壁紙を取得できませんでした。壁紙は変更していません。')
+    if old and all(image == black for image in [current['default'], *current['outputs'].values()]):
         shell('wallpaper-set', old['default'])
         for output, image in old['outputs'].items():
-            if output in niri('outputs'): shell('wallpaper-set', output, image)
+            if output in outputs: shell('wallpaper-set', output, image)
         path.unlink()
     else:
-        default = shell('wallpaper-get') or str(HOME / '.local/share/nerdi/wallpaper.png')
-        images = {name: shell('wallpaper-get', name) or default for name in niri('outputs')}
-        atomic(path, {'default': default, 'outputs': images})
-        try: shell('wallpaper-set', str(HOME / '.local/share/nerdi/black.png'))
-        except Exception:
-            path.unlink(missing_ok=True); raise
+        # A wallpaper chosen while hidden replaces the stale restore target.
+        # Outputs still hidden keep their own previous image.
+        if old:
+            if current['default'] == black: current['default'] = old['default']
+            for output, image in current['outputs'].items():
+                if image == black: current['outputs'][output] = old['outputs'].get(output, old['default'])
+        atomic(path, current)
+        shell('wallpaper-set', black)
 
 def session_issues():
     issues = []

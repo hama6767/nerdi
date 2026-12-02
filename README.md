@@ -88,7 +88,7 @@ python3 setup.py --apply --foundation-only
 |Super+Shift+V|自由配置とタイルの間でフォーカスを切替|
 |Super+C / Super+W|列を中央へ / タブ表示|
 |Super+Q|閉じる。Firefox/Chrome/Vivaldi等は同じ窓で3秒以内に2回|
-|Super+Shift+M|黒壁紙へ切替。もう一度で元の各画面の壁紙へ|
+|Super+Shift+M|現在の壁紙と黒背景を切替。画面別に保持し、黒表示中に選び直した壁紙にも対応|
 |Super+Shift+H / Super+Shift+/|ショートカット表示|
 |Super+, / Super+Shift+E|Noctalia設定|
 |Super+Ctrl+B|コントロールセンター|
