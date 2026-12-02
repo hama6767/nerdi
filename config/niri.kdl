@@ -50,7 +50,7 @@ window-rule {
     opacity 0.63
 }
 window-rule {
-    match app-id="(?i)^(firefox.*|org.mozilla.firefox|brave.*|zen.*|google-chrome.*|chromium.*|vivaldi.*|microsoft-edge.*|dolphin|org.kde.dolphin|thunar|org.gnome.Nautilus|code|code-url-handler|VSCode|jetbrains-.*|VSCodium|codium-url-handler|code-oss)$"
+    match app-id="(?i)^(firefox.*|org.mozilla.firefox|brave.*|zen(-.*)?|google-chrome.*|chromium.*|vivaldi.*|microsoft-edge.*|dolphin|org.kde.dolphin|thunar|org.gnome.Nautilus|code|code-url-handler|VSCode|jetbrains-.*|VSCodium|codium-url-handler|code-oss)$"
     opacity 0.9
 }
 window-rule {
@@ -58,7 +58,7 @@ window-rule {
     opacity 0.72
 }
 window-rule {
-    match app-id="(?i)^(firefox.*|org.mozilla.firefox|brave.*|zen.*|VSCodium|codium-url-handler|code-oss)$" is-active=false
+    match app-id="(?i)^(firefox.*|org.mozilla.firefox|brave.*|zen(-.*)?|VSCodium|codium-url-handler|code-oss)$" is-active=false
     opacity 0.63
 }
 window-rule {
