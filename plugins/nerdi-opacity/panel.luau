@@ -92,7 +92,8 @@ end
 
 local function apply()
     if busy then return end
-    if noctalia.readFile(path)~=original then failed("設定が別の操作で変更されました"); return end
+    local expected=original
+    if noctalia.readFile(path)~=expected then failed("設定が別の操作で変更されました"); return end
     local changes={}
     for _, item in ipairs({{"bar.main.background_opacity",1-bar/100},{"dock.background_opacity",1-dock/100},
         {"bar.main.compositor_blur",barBlur},{"dock.compositor_blur",dockBlur}}) do
@@ -102,18 +103,19 @@ local function apply()
     end
     local updated=encode()
     busy=true; message=""; draw()
-    if updated==original then applyShell(changes,1); return end
-    local temp, check = path..".tmp", path..".check.kdl"
+    if updated==expected then applyShell(changes,1); return end
+    local operation=path..string.format(".%.0f-%d",noctalia.nowMs(),math.random(1000000000))
+    local temp, check = operation..".tmp", operation..".check.kdl"
     local function cleanup() noctalia.removeFile(temp); noctalia.removeFile(check) end
     if not noctalia.writeFile(temp,updated)
-        or not noctalia.writeFile(check,'include "config.kdl"\ninclude "nerdi-opacity.kdl.tmp"\n') then
+        or not noctalia.writeFile(check,'include "config.kdl"\ninclude "'..temp:match('[^/]+$')..'"\n') then
         cleanup(); failed("設定の検証ファイルを作成できませんでした"); return
     end
     if not noctalia.runAsync({"niri", "validate", "-c", check}, function(result)
         noctalia.removeFile(check)
         if result.exitCode~=0 then cleanup(); failed(result.stderr); return end
-        if noctalia.readFile(path)~=original then cleanup(); failed("設定が別の操作で変更されました"); return end
-        if original and not noctalia.writeFile(path..".previous",original) then cleanup(); failed("バックアップを保存できませんでした"); return end
+        if noctalia.readFile(path)~=expected then cleanup(); failed("設定が別の操作で変更されました"); return end
+        if expected and not noctalia.writeFile(path..".previous",expected) then cleanup(); failed("バックアップを保存できませんでした"); return end
         if not noctalia.renameFile(temp,path) then cleanup(); failed("設定を保存できませんでした"); return end
         original=updated
         applyShell(changes,1)
@@ -177,14 +179,16 @@ draw=function()
             end}),
         }
     end
+    local tabs={}
+    for i,name in ipairs({"アプリ","バー・Dock","ブラー"}) do
+        table.insert(tabs,ui.button({key="section-"..i,text=name,selected=section==i,flexGrow=1,enabled=not busy,onClick=function() section=i;draw() end}))
+    end
     panel.render(ui.column({gap=12},{
         ui.row({align="center",justify="space_between"},{
             ui.glyph({name="contrast",size=24,color="primary"}),
-            ui.button({glyph="close",variant="ghost",onClick=function() panel.close() end}),
+            ui.button({glyph="close",variant="ghost",enabled=not busy,onClick=function() panel.close() end}),
         }),
-        ui.segmented({key="section",options={"アプリ","バー・Dock","ブラー"},selectedIndex=section-1,enabled=not busy,onChange=function(raw)
-            local n=tonumber(raw);if n and n>=0 and n<=2 then section=n+1;draw() end
-        end}),
+        ui.row({gap=6},tabs),
         ui.scroll({key="controls",gap=12,flexGrow=1},content),
         ui.label({text=message,color="on_surface_variant"}),
         ui.button({text=busy and "保存中…" or "適用",variant="primary",enabled=dirty and not busy,onClick=apply}),
@@ -192,6 +196,7 @@ draw=function()
 end
 
 function onOpen()
+    if busy then draw();return end
     local ok,err=pcall(read)
     if not ok then noctalia.notify("Appearance",tostring(err));panel.close();return end
     busy=false;dirty=false;message="";draw()
