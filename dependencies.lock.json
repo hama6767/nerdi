@@ -2,7 +2,7 @@
   "architecture": "x86_64",
   "foundation": {
     "repository": "https://github.com/hama6767/hyprnerd.git",
-    "commit": "0aa2289c6aefd9f3e451b42a1dd2ea62ba1277c4"
+    "commit": "cff3b3d39b45f34987c3975e8d14ac10ba88b756"
   },
   "sources": {
     "niri": {
