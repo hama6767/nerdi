@@ -78,6 +78,7 @@ python3 setup.py --apply --foundation-only
 |Super+G|右隣の列の先頭タイルを、今の列の一番下へ引き込む|
 |Super+Shift+G|今の列の一番下のタイルを、右の独立した列へ出す|
 |Super+Tab / Super+Shift+Tab|現在の画面のワークスペースを切替|
+|Super+Alt+Tab / Super+Alt+Shift+Tab|表示を保持したまま次 / 前のモニターを選択|
 |Super+U・PageDown / Super+I・PageUp|次 / 前のワークスペース（Niri標準）|
 |Super+Ctrl+U・PageDown / Super+Ctrl+I・PageUp|列を次 / 前のワークスペースへ移動|
 |Super+Ctrl+左右 / Super+ホイール上下|ワークスペース切替（Hyprland互換）|
@@ -103,6 +104,8 @@ python3 setup.py --apply --foundation-only
 タイルが列に1枚だけの場合、高さは画面いっぱいになります。`Super+G` で右隣の列からタイルを引き込み、同じ列のタイル間で高さを配分できます。`Super+Shift+G` は列の一番下のタイルを外へ出します。右隣がない場合の引き込み、1枚しかない列からの分離は何もしません。以前の `Super+[` / `Super+]` の兼用操作は廃止しました。独立して縦横のサイズを変えたい場合は `Super+Alt+Space` で自由配置へ切り替えてください。
 
 Overviewでも **Superを押しながらH/J/K/L** で操作します。H/Lは左右の列、J/Kは列内の上下を選び、端まで進むと次・前のワークスペースへ移ります。通常画面のJ/Kは列内の上下を選び、端では隣のモニターへ移ります。修飾なしのH/J/K/Lは通常の文字入力を維持し、OverviewではNiri標準の矢印キーも使えます。
+
+`Super+Alt+Tab` は各モニターのワークスペース・タイル配置・スクロール位置を保ち、選択する画面だけを切り替えます。モニター数の増減にも追従して循環します。順番は物理的な左右ではなくNiriのモニター順で、`Shift` を加えると逆順です。
 
 別のデスクトップ内でNiriをウィンドウとして起動した場合、Niri標準では上表の `Super` が `Alt` になります。ログイン画面からNerdiを選んだ通常のセッションではWindowsキーを使います。
 

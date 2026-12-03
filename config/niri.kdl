@@ -126,6 +126,8 @@ binds {
     Mod+Ctrl+End { move-column-to-last; }
     Mod+Tab { focus-workspace-down; }
     Mod+Shift+Tab { focus-workspace-up; }
+    Mod+Alt+Tab hotkey-overlay-title="次のモニターを選択（表示を保持）" { focus-monitor-next; }
+    Mod+Alt+Shift+Tab hotkey-overlay-title="前のモニターを選択（表示を保持）" { focus-monitor-previous; }
     Mod+Ctrl+Left { focus-workspace-up; }
     Mod+Ctrl+Right { focus-workspace-down; }
     Mod+U { focus-workspace-down; }
