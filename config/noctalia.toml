@@ -35,6 +35,9 @@ custom_palette = "Nerdi"
 enable_builtin_templates = false
 enable_community_templates = false
 
+[plugins]
+enabled = ["hama6767/nerdi-opacity"]
+
 [wallpaper]
 enabled = true
 fill_mode = "crop"
@@ -60,7 +63,15 @@ shadow = true
 reserve_space = true
 start = ["launcher", "workspaces", "active_window"]
 center = ["clock", "weather"]
-end = ["tray", "notifications", "network", "bluetooth", "volume", "battery", "control-center"]
+end = ["tray", "notifications", "network", "bluetooth", "volume", "battery", "nerdi-opacity", "control-center"]
+
+[widget.nerdi-opacity]
+type = "custom_button"
+glyph = "contrast"
+label = ""
+
+[widget.nerdi-opacity.actions]
+left = "panel-toggle hama6767/nerdi-opacity:settings"
 
 [widget.workspaces]
 style = "focus_hint"

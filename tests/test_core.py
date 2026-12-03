@@ -1,5 +1,5 @@
 """Small regression suite for the custom code; upstream features use native validation."""
-import importlib.util, json, pathlib, sys, tempfile, unittest
+import importlib.util, json, pathlib, sys, tempfile, tomllib, unittest
 from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -47,6 +47,34 @@ class CoreTests(unittest.TestCase):
         changes = setup.Changes(); changes.write('outputs.kdl', b'', preserve=True)
         self.assertIsNone(changes.folder)
 
+    def test_opacity_install_preserves_state_and_orders_local_rules(self):
+        """透過設定を保持し、既存ルールの後に一度だけ読込・再導入と復元にも対応"""
+        directory = self.home / '.config/niri'; directory.mkdir(parents=True)
+        local = directory / 'local.kdl'; state = directory / 'nerdi-opacity.kdl'
+        original = 'include "nerdi-opacity.kdl"\nwindow-rule { opacity 0.9; }\n'
+        local.write_text(original); state.write_text('// nerdi-opacity {"terminal":[5,14]}\n')
+        changes = setup.Changes(); setup.configure_opacity(changes)
+        self.assertEqual(local.read_text(), 'window-rule { opacity 0.9; }\ninclude "nerdi-opacity.kdl"\n')
+        self.assertEqual(state.read_text(), '// nerdi-opacity {"terminal":[5,14]}\n')
+        plugin = self.home / '.local/share/noctalia/plugins/nerdi-opacity'
+        self.assertTrue((plugin / 'plugin.toml').is_file())
+        again = setup.Changes(); setup.configure_opacity(again)
+        self.assertIsNone(again.folder)
+        setup.restore(changes.folder)
+        self.assertEqual(local.read_text(), original)
+        self.assertEqual(state.read_text(), '// nerdi-opacity {"terminal":[5,14]}\n')
+
+    def test_opacity_panel_manifest_and_bar_action(self):
+        """透過パネルの定義・エントリとバーの起動先が一致"""
+        plugin = ROOT / 'plugins/nerdi-opacity'
+        manifest = tomllib.loads((plugin / 'plugin.toml').read_text())
+        config = tomllib.loads((ROOT / 'config/noctalia.toml').read_text())
+        self.assertIn(manifest['id'], config['plugins']['enabled'])
+        self.assertIn('nerdi-opacity', config['bar']['main']['end'])
+        panel = manifest['panel'][0]
+        self.assertTrue((plugin / panel['entry']).is_file())
+        self.assertEqual(config['widget']['nerdi-opacity']['actions']['left'], 'panel-toggle ' + manifest['id'] + ':' + panel['id'])
+
     def test_validation_preserves_local_includes_and_symlink_targets(self):
         """追加includeとnwg-displays配置を検証・導入に保持し、元設定とリンク先を変更しない"""
         directory = self.home / '.config/niri'; (directory / 'fragments').mkdir(parents=True)
@@ -68,7 +96,7 @@ class CoreTests(unittest.TestCase):
             self.assertEqual((staged / 'config.kdl').read_text(), expected)
         with patch.object(setup.runtime, 'run', side_effect=validate) as run:
             setup.validate()
-            self.assertEqual(run.call_count, 3)
+            self.assertEqual(run.call_count, 4)
         self.assertEqual({path: setup.signature(path) for path in before}, before)
         self.assertFalse((directory / 'outputs.kdl').exists())
         original.write_text(setup.config_text('niri.kdl'))

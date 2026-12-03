@@ -113,11 +113,14 @@ Overviewでも **Superを押しながらH/J/K/L** で操作します。H/Lは左
 
 Noctaliaの設定画面から透過、Dock、天気、画面ごとの明るさを調整できます。モニター配置はNiriの `outputs.kdl` で指定します。天気は初期値Tallinn、摂氏、30分更新です。**Settings → Location** で変更できます。IP位置推定は無効です。
 
+バー右側の半円アイコンから、アプリ別の透過率と背景ぼかしを変更できます。設定はその場で反映され、再ログイン・再導入後も保持されます。
+
 設定の優先順位:
 
 - `~/.config/noctalia/nerdi.toml`: このリポジトリの初期設定。
 - `~/.local/state/noctalia/settings.toml`: Noctaliaの画面から変更した内容。再導入時も保持。
 - `~/.config/niri/outputs.kdl` / `local.kdl`: モニター・個別設定用。再導入時も保持。既定の `config.kdl` は管理対象。
+- `~/.config/niri/nerdi-opacity.kdl`: 透過・ぼかしパネルの設定。`local.kdl` の最後から読み込み、再導入時も保持。
 
 ```bash
 git pull --ff-only

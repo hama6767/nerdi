@@ -116,6 +116,21 @@ def config_text(name):
             text += '\ninclude "monitor.kdl"\n'
     return text
 
+def local_text():
+    current = HOME / '.config/niri/local.kdl'
+    text = current.read_text() if current.exists() else '// Local configuration; preserved by setup.\n'
+    # Keep opacity overrides after existing local rules, without duplicate includes.
+    text = re.sub(r'(?m)^[ \t]*include[ \t]+"nerdi-opacity\.kdl"[ \t]*;?[ \t]*(?://[^\n]*)?$\n?', '', text).rstrip()
+    return (text + '\n' if text else '') + 'include "nerdi-opacity.kdl"\n'
+
+def configure_opacity(changes):
+    changes.write('.config/niri/nerdi-opacity.kdl', b'// nerdi-opacity {}\n', preserve=True)
+    changes.write('.config/niri/local.kdl', local_text().encode())
+    plugin = ROOT / 'plugins/nerdi-opacity'
+    for path in sorted(plugin.rglob('*')):
+        if path.is_file():
+            changes.write('.local/share/noctalia/plugins/nerdi-opacity/' + path.relative_to(plugin).as_posix(), path.read_bytes())
+
 def validate():
     # Validate in a disposable directory before changing the user's configuration.
     import tempfile
@@ -127,11 +142,14 @@ def validate():
             shutil.copytree(current, directory, dirs_exist_ok=True)
         for src, dst in [('niri.kdl', 'config.kdl'), ('animations.kdl', 'nerdi-animations.kdl'), ('noctalia.toml', 'nerdi.toml')]:
             (directory / dst).write_text(config_text(src))
-        for name in ('outputs.kdl', 'local.kdl'):
-            (directory / name).touch(exist_ok=True)
+        (directory / 'outputs.kdl').touch(exist_ok=True)
+        (directory / 'local.kdl').write_text(local_text())
+        if not (directory / 'nerdi-opacity.kdl').exists():
+            (directory / 'nerdi-opacity.kdl').write_bytes(b'// nerdi-opacity {}\n')
         runtime.run(['niri', 'validate', '-c', directory / 'config.kdl'])
         runtime.run(['noctalia', 'config', 'validate', directory / 'nerdi.toml'])
         runtime.run(['noctalia', 'theme', '--theme-json', ROOT / 'config/Nerdi.json', '--dark', '-o', directory / 'palette.json'])
+        runtime.run(['noctalia', 'plugins', 'lint', ROOT / 'plugins/nerdi-opacity'])
 
 def configure(source, prefix=None):
     changes = Changes()
@@ -147,8 +165,8 @@ def configure(source, prefix=None):
                      ('noctalia.toml', '.config/noctalia/nerdi.toml'), ('Nerdi.json', '.config/noctalia/palettes/Nerdi.json'),
                      ('kitty.conf', '.config/nerdi/kitty.conf')]:
         changes.write(dst, config_text(src).encode())
-    for name in ('outputs.kdl', 'local.kdl'):
-        changes.write('.config/niri/' + name, b'// Local configuration; preserved by setup.\n', preserve=True)
+    changes.write('.config/niri/outputs.kdl', b'// Local configuration; preserved by setup.\n', preserve=True)
+    configure_opacity(changes)
     for name in ('wallpaper.png', 'black.png'):
         changes.write('.local/share/nerdi/' + name, (ROOT / 'assets' / name).read_bytes())
     changes.write('.local/lib/nerdi/cli.py', (ROOT / 'scripts/cli.py').read_bytes())
