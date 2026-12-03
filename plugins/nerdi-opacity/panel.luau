@@ -5,7 +5,7 @@ local groups = {
     {key="chrome", name="Chrome / Chromium / Vivaldi", defaults={10,28}, pattern="(?i)^(google-chrome.*|chromium.*|vivaldi.*|microsoft-edge.*)$"},
     {key="files", name="ファイラー", defaults={10,28}, pattern="(?i)^(dolphin|org.kde.dolphin|thunar|org.gnome.Nautilus)$"},
 }
-local presets = {{name="変更しない"}, {name="弱",passes=1,offset=2}, {name="標準",passes=2,offset=3}, {name="強",passes=3,offset=4}}
+local presets = {{name="変更しない"}, {name="弱",passes=1,offset=2}, {name="標準",passes=2,offset=3}, {name="強",passes=2,offset=6}}
 local selected, section, values, original = 1, 1, {}, nil
 local bar, dock, barBlur, dockBlur, blur = 28, 32, true, true, {}
 local busy, dirty, message = false, false, ""
