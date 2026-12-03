@@ -171,7 +171,7 @@ binds {
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
-    Ctrl+Space { spawn "fcitx5-remote" "-t"; }
+    Ctrl+Space repeat=false { spawn "fcitx5-remote" "-t"; }
     Mod+Escape allow-inhibiting=false { spawn "noctalia" "msg" "session" "lock"; }
     Ctrl+Alt+L allow-inhibiting=false { spawn "noctalia" "msg" "session" "lock"; }
     Mod+Ctrl+Escape allow-inhibiting=false hotkey-overlay-title="アプリのショートカット占有を切替" { toggle-keyboard-shortcuts-inhibit; }

@@ -112,11 +112,14 @@ def validate():
     import tempfile
     with tempfile.TemporaryDirectory(prefix='nerdi-validate-') as name:
         directory = pathlib.Path(name)
+        current = HOME / '.config/niri'
+        if current.is_dir():
+            # Materialize symlinks so replacing managed files cannot change their targets.
+            shutil.copytree(current, directory, dirs_exist_ok=True)
         for src, dst in [('niri.kdl', 'config.kdl'), ('animations.kdl', 'nerdi-animations.kdl'), ('noctalia.toml', 'nerdi.toml')]:
             (directory / dst).write_text((ROOT / 'config' / src).read_text().replace('@HOME@', str(HOME)))
         for name in ('outputs.kdl', 'local.kdl'):
-            current = HOME / '.config/niri' / name
-            (directory / name).write_bytes(current.read_bytes() if current.exists() else b'')
+            (directory / name).touch(exist_ok=True)
         runtime.run(['niri', 'validate', '-c', directory / 'config.kdl'])
         runtime.run(['noctalia', 'config', 'validate', directory / 'nerdi.toml'])
         runtime.run(['noctalia', 'theme', '--theme-json', ROOT / 'config/Nerdi.json', '--dark', '-o', directory / 'palette.json'])

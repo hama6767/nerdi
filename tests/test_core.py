@@ -47,6 +47,29 @@ class CoreTests(unittest.TestCase):
         changes = setup.Changes(); changes.write('outputs.kdl', b'', preserve=True)
         self.assertIsNone(changes.folder)
 
+    def test_validation_preserves_local_includes_and_symlink_targets(self):
+        """追加includeを再帰的に検証用コピーへ含め、元設定とリンク先を変更しない"""
+        directory = self.home / '.config/niri'; (directory / 'fragments').mkdir(parents=True)
+        (directory / 'local.kdl').write_text('include "nerdi-opacity.kdl"\n')
+        (directory / 'nerdi-opacity.kdl').write_text('include "fragments/window.kdl"\n')
+        (directory / 'fragments/window.kdl').write_text('window-rule { opacity 0.8; }\n')
+        original = self.home / 'original-config.kdl'; original.write_text('// User config\n')
+        (directory / 'config.kdl').symlink_to(original)
+        before = {path: setup.signature(path) for path in [original, *directory.rglob('*')] if not path.is_dir()}
+        def validate(args):
+            if args[0] != 'niri': return
+            staged = pathlib.Path(args[-1]).parent
+            for name in ('local.kdl', 'nerdi-opacity.kdl', 'fragments/window.kdl'):
+                self.assertEqual((staged / name).read_bytes(), (directory / name).read_bytes())
+            self.assertTrue((staged / 'outputs.kdl').exists())
+            self.assertFalse((staged / 'config.kdl').is_symlink())
+            self.assertEqual((staged / 'config.kdl').read_text(), (ROOT / 'config/niri.kdl').read_text().replace('@HOME@', str(self.home)))
+        with patch.object(setup.runtime, 'run', side_effect=validate) as run:
+            setup.validate()
+            self.assertEqual(run.call_count, 3)
+        self.assertEqual({path: setup.signature(path) for path in before}, before)
+        self.assertFalse((directory / 'outputs.kdl').exists())
+
     @patch.object(cli, 'command')
     @patch.object(cli.subprocess, 'run')
     @patch.object(cli, 'niri')
