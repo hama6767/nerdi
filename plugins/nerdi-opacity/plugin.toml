@@ -1,0 +1,17 @@
+id = "hama6767/nerdi-opacity"
+name = "Appearance"
+version = "1.1.0"
+plugin_api = 26
+author = "hama6767"
+license = "MIT"
+icon = "contrast"
+description = "アプリ・バー・Dockの透明度とブラーを調整"
+
+[[panel]]
+id = "settings"
+entry = "panel.luau"
+width = 420
+height = 500
+placement = "attached"
+position = "auto"
+open_near_click = true
