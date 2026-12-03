@@ -107,6 +107,15 @@ def restore(directory):
 
 def shell_script(body): return ('#!/bin/sh\nset -eu\n' + body + '\n').encode()
 
+def config_text(name):
+    text = (ROOT / 'config' / name).read_text().replace('@HOME@', str(HOME))
+    current = HOME / '.config/niri/config.kdl'
+    if name == 'niri.kdl' and current.is_file():
+        # nwg-displays adds its include to the managed main config.
+        if re.search(r'(?m)^[ \t]*include[ \t]+"monitor\.kdl"[ \t]*;?[ \t]*(?://[^\n]*)?$', current.read_text()):
+            text += '\ninclude "monitor.kdl"\n'
+    return text
+
 def validate():
     # Validate in a disposable directory before changing the user's configuration.
     import tempfile
@@ -117,7 +126,7 @@ def validate():
             # Materialize symlinks so replacing managed files cannot change their targets.
             shutil.copytree(current, directory, dirs_exist_ok=True)
         for src, dst in [('niri.kdl', 'config.kdl'), ('animations.kdl', 'nerdi-animations.kdl'), ('noctalia.toml', 'nerdi.toml')]:
-            (directory / dst).write_text((ROOT / 'config' / src).read_text().replace('@HOME@', str(HOME)))
+            (directory / dst).write_text(config_text(src))
         for name in ('outputs.kdl', 'local.kdl'):
             (directory / name).touch(exist_ok=True)
         runtime.run(['niri', 'validate', '-c', directory / 'config.kdl'])
@@ -137,8 +146,7 @@ def configure(source, prefix=None):
     for src, dst in [('niri.kdl', '.config/niri/config.kdl'), ('animations.kdl', '.config/niri/nerdi-animations.kdl'),
                      ('noctalia.toml', '.config/noctalia/nerdi.toml'), ('Nerdi.json', '.config/noctalia/palettes/Nerdi.json'),
                      ('kitty.conf', '.config/nerdi/kitty.conf')]:
-        text = (ROOT / 'config' / src).read_text().replace('@HOME@', str(HOME))
-        changes.write(dst, text.encode())
+        changes.write(dst, config_text(src).encode())
     for name in ('outputs.kdl', 'local.kdl'):
         changes.write('.config/niri/' + name, b'// Local configuration; preserved by setup.\n', preserve=True)
     for name in ('wallpaper.png', 'black.png'):

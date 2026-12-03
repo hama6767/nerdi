@@ -48,27 +48,31 @@ class CoreTests(unittest.TestCase):
         self.assertIsNone(changes.folder)
 
     def test_validation_preserves_local_includes_and_symlink_targets(self):
-        """追加includeを再帰的に検証用コピーへ含め、元設定とリンク先を変更しない"""
+        """追加includeとnwg-displays配置を検証・導入に保持し、元設定とリンク先を変更しない"""
         directory = self.home / '.config/niri'; (directory / 'fragments').mkdir(parents=True)
         (directory / 'local.kdl').write_text('include "nerdi-opacity.kdl"\n')
         (directory / 'nerdi-opacity.kdl').write_text('include "fragments/window.kdl"\n')
         (directory / 'fragments/window.kdl').write_text('window-rule { opacity 0.8; }\n')
-        original = self.home / 'original-config.kdl'; original.write_text('// User config\n')
+        (directory / 'monitor.kdl').write_text('output "DP-1" { position x=1920 y=0; }\n')
+        original = self.home / 'original-config.kdl'; original.write_text('include "monitor.kdl"\n')
         (directory / 'config.kdl').symlink_to(original)
         before = {path: setup.signature(path) for path in [original, *directory.rglob('*')] if not path.is_dir()}
         def validate(args):
             if args[0] != 'niri': return
             staged = pathlib.Path(args[-1]).parent
-            for name in ('local.kdl', 'nerdi-opacity.kdl', 'fragments/window.kdl'):
+            for name in ('local.kdl', 'nerdi-opacity.kdl', 'fragments/window.kdl', 'monitor.kdl'):
                 self.assertEqual((staged / name).read_bytes(), (directory / name).read_bytes())
             self.assertTrue((staged / 'outputs.kdl').exists())
             self.assertFalse((staged / 'config.kdl').is_symlink())
-            self.assertEqual((staged / 'config.kdl').read_text(), (ROOT / 'config/niri.kdl').read_text().replace('@HOME@', str(self.home)))
+            expected = (ROOT / 'config/niri.kdl').read_text().replace('@HOME@', str(self.home)) + '\ninclude "monitor.kdl"\n'
+            self.assertEqual((staged / 'config.kdl').read_text(), expected)
         with patch.object(setup.runtime, 'run', side_effect=validate) as run:
             setup.validate()
             self.assertEqual(run.call_count, 3)
         self.assertEqual({path: setup.signature(path) for path in before}, before)
         self.assertFalse((directory / 'outputs.kdl').exists())
+        original.write_text(setup.config_text('niri.kdl'))
+        self.assertEqual(setup.config_text('niri.kdl'), original.read_text())
 
     @patch.object(cli, 'command')
     @patch.object(cli.subprocess, 'run')
