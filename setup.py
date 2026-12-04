@@ -60,11 +60,18 @@ def shared_bootstrap(source):
     module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
     # CachyOS uses the identical Arch package/tool path.
     module.os_family = family
+    for package_list in module.PACKAGES.values():
+        if 'cmake' not in package_list:
+            package_list.append('cmake')
     return module
 
 def foundation(source, skip_packages=False, skip_plugins=False):
     module = shared_bootstrap(source)
     module.main(['--apply', '--no-session', *(['--skip-packages'] if skip_packages else []), *(['--skip-plugins'] if skip_plugins else [])])
+    changes = Changes()
+    configure_cpp(changes)
+    if changes.folder:
+        print('C/C++ settings backup:', changes.folder)
 
 def signature(path):
     if path.is_symlink(): return {'link': str(path.readlink())}
@@ -221,6 +228,13 @@ def configure_spf(source, changes, *, desktop):
     if desktop:
         text = set_spf_setting(text, 'transparent_background', True)
     changes.write(relative, text.encode())
+
+
+def configure_cpp(changes):
+    changes.write('.config/nvim/lua/plugins/nerdi-clangd.lua',
+                  (ROOT / 'config/nerdi-clangd.lua').read_bytes())
+    changes.write('.config/environment.d/60-nerdi-cmake.conf',
+                  b'CMAKE_EXPORT_COMPILE_COMMANDS=${CMAKE_EXPORT_COMPILE_COMMANDS:-ON}\n')
 
 
 def configure(source, prefix=None):

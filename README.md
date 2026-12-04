@@ -36,6 +36,12 @@ python3 setup.py --apply
 python3 setup.py --apply --foundation-only
 ```
 
+### Neovim で C / C++ を開発する
+
+共通ツールの導入時に CMake と LazyVim の clangd 設定を追加します。新しい Nerdi セッションでは、CMake が Makefile または Ninja を生成するときに `compile_commands.json` も出力します。プロジェクトのルートで `cmake -S . -B build` を実行すると、clangd がヘッダーの検索先やコンパイルオプションを読み取れます。
+
+既存の CMake ビルドに適用する場合は `cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON` を実行します。ROS 2 の colcon ワークスペースでは、通常のビルドで使う `cmake-args` に `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` を追加して再ビルドしてください。colcon が各パッケージの設定を `build/compile_commands.json` に集約します。すでに開いている Neovim には `:lsp restart clangd` で反映できます。
+
 ## 引き継ぐ機能
 
 |項目|内容|

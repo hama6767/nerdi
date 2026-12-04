@@ -179,9 +179,15 @@ class CoreTests(unittest.TestCase):
 
     def test_foundation_calls_same_bootstrap_without_current_session_changes(self):
         """Hyprnerdと同じ導入処理・現セッションを再起動しない"""
-        (self.home / 'bootstrap.py').write_text('import json, pathlib\ndef main(args):\n pathlib.Path(__file__).with_name("args.json").write_text(json.dumps(args))\n')
+        (self.home / 'bootstrap.py').write_text(
+            'import json, pathlib\nPACKAGES = {"ubuntu": [], "arch": []}\n'
+            'def main(args):\n pathlib.Path(__file__).with_name("args.json").write_text(json.dumps(args))\n')
         setup.foundation(self.home, True, True)
         self.assertEqual(json.loads((self.home / 'args.json').read_text()), ['--apply', '--no-session', '--skip-packages', '--skip-plugins'])
+        self.assertIn('cmake', setup.shared_bootstrap(self.home).PACKAGES['arch'])
+        self.assertIn('cmake', setup.shared_bootstrap(self.home).PACKAGES['ubuntu'])
+        self.assertTrue((self.home / '.config/nvim/lua/plugins/nerdi-clangd.lua').is_file())
+        self.assertTrue((self.home / '.config/environment.d/60-nerdi-cmake.conf').is_file())
 
     def test_incomplete_login_registration_is_reported(self):
         """ログイン項目・実行権限の不足を起動可能と判定しない"""
