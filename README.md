@@ -41,7 +41,7 @@ python3 setup.py --apply --foundation-only
 |項目|内容|
 |---|---|
 |外部ツール|Nvim、LazyVim、LazyGit、LazyDon、spf、Atuin、ripgrep、fd、tree-sitter|
-|エディタ・シェル|相対行番号、既定エディタNvim、spf終了時のcd、起動時neofetchなし|
+|エディタ・シェル|相対行番号、既定エディタNvim、spfのTokyo Nightテーマ・終了時のcd、起動時neofetchなし|
 |日本語入力|Fcitx5 + Mozc、Ctrl+Space|
 |デスクトップ|Noctaliaのバー・Dock・ランチャー・通知・トレイ・クリップボード・天気・音量・明るさ|
 |バッテリー|UPowerによる自動検出・残量表示。BAT0固定ではなく端末の電源用バッテリーを選択|
@@ -113,6 +113,8 @@ Overviewでも **Superを押しながらH/J/K/L** で操作します。H/Lは左
 ## 調整・更新・復元
 
 Noctaliaの設定画面から透過、Dock、天気、画面ごとの明るさを調整できます。天気は初期値Tallinn、摂氏、30分更新です。**Settings → Location** で変更できます。IP位置推定は無効です。
+
+**画面録画**はランチャーの「画面録画 (Nerdi)」で開きます。モニターを選び、必要に応じて「PCの再生音を含める」をオンにして録画を開始します。「録画停止」で動画フォルダーにH.264のMP4を保存します。DolphinはNerdiからも既定の動画プレーヤーを開けます。セットアップはKDEのアプリ一覧を認識できるようにし、既存のファイル関連付けを引き継ぎます。
 
 **モニター配置**は `Super+P` またはランチャーの「モニター配置」（英語では **Monitor Layout**）で開きます。画面をドラッグして適用・確認すると、nwg-displays が `~/.config/niri/monitor.kdl` に配置を保存します。再ログイン・再導入後も使えます。
 

@@ -7,6 +7,7 @@ HOME = pathlib.Path.home()
 STATE = HOME / '.local/state/nerdi'
 LOCK = json.loads((ROOT / 'dependencies.lock.json').read_text())
 sys.path.insert(0, str(ROOT / 'scripts'))
+from xml.sax.saxutils import escape
 import runtime
 import keyboard
 
@@ -15,11 +16,13 @@ PACKAGES = {
 xdg-desktop-portal-gtk xdg-user-dirs pipewire wireplumber pipewire-pulse
 networkmanager bluez bluez-utils upower power-profiles-daemon gnome-keyring
 libnotify brightnessctl wl-clipboard fontconfig noto-fonts noto-fonts-cjk
-ttf-jetbrains-mono-nerd papirus-icon-theme dolphin python git gtk3 gtk-layer-shell python-gobject'''.split(),
+ttf-jetbrains-mono-nerd papirus-icon-theme dolphin python git gtk3 gtk-layer-shell python-gobject
+wf-recorder libpulse'''.split(),
     'ubuntu': '''kitty sddm xwayland xdg-desktop-portal-gnome xdg-desktop-portal-gtk
 xdg-user-dirs pipewire wireplumber pipewire-pulse network-manager bluez upower
 power-profiles-daemon gnome-keyring libnotify-bin brightnessctl wl-clipboard
-fontconfig fonts-noto-core fonts-noto-cjk papirus-icon-theme dolphin python3 git gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 python3-gi'''.split(),
+fontconfig fonts-noto-core fonts-noto-cjk papirus-icon-theme dolphin python3 git gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 python3-gi
+wf-recorder pulseaudio-utils'''.split(),
 }
 
 def family():
@@ -170,17 +173,60 @@ def configure_displays(changes, source):
                   (ROOT / 'config/nerdi-displays.desktop').read_bytes())
 
 
+def configure_dolphin_menu(changes):
+    # KService looks for the unprefixed menu outside a Plasma session.
+    relative = '.config/menus/applications.menu'
+    menu_dirs = [pathlib.Path(path) / 'menus' for path in
+                 (os.environ.get('XDG_CONFIG_DIRS') or '/etc/xdg').split(':') if path]
+    if not (HOME / relative).exists() and not any((d / 'applications.menu').is_file() for d in menu_dirs):
+        kde_menu = next((d / name for d in menu_dirs for name in
+                         ('plasma-applications.menu', 'kf5-applications.menu') if (d / name).is_file()), None)
+        entries = ('<MergeFile>' + escape(str(kde_menu)) + '</MergeFile>' if kde_menu else
+                   '<DefaultAppDirs/><DefaultDirectoryDirs/><Include><All/></Include><DefaultMergeDirs/>')
+        menu = '<Menu>\n  <Name>Applications</Name>\n  ' + entries + '\n</Menu>\n'
+        changes.write(relative, menu.encode(), preserve=True)
+    for name in ('kbuildsycoca6', 'kbuildsycoca5'):
+        if shutil.which(name):
+            runtime.run([name, '--noincremental'])
+
+
+def set_spf_setting(text, key, value):
+    current = tomllib.loads(text)
+    if current.get(key) == value:
+        return text
+    literal = json.dumps(value)
+    if key not in current:
+        return f'{key} = {literal}\n' + text
+    # Try TOML value boundaries, keeping inline comments and unrelated tables intact.
+    assignment = rf"""(?m)^[ \t]*(?:{key}|"{key}"|'{key}')[ \t]*=[ \t]*"""
+    value_end = re.compile(r'(?m)[ \t]*(?:#[^\n]*)?$')
+    expected = {**current, key: value}
+    for match in re.finditer(assignment, text):
+        for end in value_end.finditer(text, match.end()):
+            candidate = text[:match.end()] + literal + text[end.start():]
+            try:
+                old_value = tomllib.loads('v = ' + text[match.end():end.start()])
+                if old_value == {'v': current[key]} and tomllib.loads(candidate) == expected:
+                    return candidate
+            except tomllib.TOMLDecodeError:
+                continue
+    raise ValueError(f'Could not update superfile setting {key}')
+
+
+def configure_spf(source, changes, *, desktop):
+    relative = '.config/superfile/config.toml'
+    path = HOME / relative
+    text = (path if path.exists() else source / 'foundation/superfile/config.toml').read_text()
+    text = set_spf_setting(text, 'theme', 'tokyonight')
+    if desktop:
+        text = set_spf_setting(text, 'transparent_background', True)
+    changes.write(relative, text.encode())
+
+
 def configure(source, prefix=None):
     display_source = runtime.source('nwg-displays', include=('nwg_displays', 'LICENSE'))
     changes = Changes()
-    # Keep shared tool settings; only adapt spf's background to the terminal theme.
-    spf = HOME / '.config/superfile/config.toml'
-    text = (spf if spf.exists() else source / 'foundation/superfile/config.toml').read_text()
-    tomllib.loads(text)
-    text, count = re.subn(r'(?m)^([ \t]*transparent_background[ \t]*=)[^\n]*', r'\1 true', text, count=1)
-    if not count: text = 'transparent_background = true\n' + text
-    tomllib.loads(text)
-    changes.write('.config/superfile/config.toml', text.encode())
+    configure_spf(source, changes, desktop=True)
     for src, dst in [('niri.kdl', '.config/niri/config.kdl'), ('animations.kdl', '.config/niri/nerdi-animations.kdl'),
                      ('noctalia.toml', '.config/noctalia/nerdi.toml'), ('Nerdi.json', '.config/noctalia/palettes/Nerdi.json'),
                      ('kitty.conf', '.config/nerdi/kitty.conf')]:
@@ -222,6 +268,10 @@ def configure(source, prefix=None):
     changes.write('.local/bin/nerdi-session', shell_script('export PATH="$HOME/.local/bin:$PATH"\nexport XDG_CURRENT_DESKTOP=niri XDG_SESSION_TYPE=wayland\nunset HYPRLAND_INSTANCE_SIGNATURE QT_PLUGIN_PATH QT_QPA_PLATFORMTHEME\nexec "$HOME/.local/bin/niri-session" "$@"'), 0o755)
     changes.write('.config/xdg-desktop-portal/niri-portals.conf', (niri_source / 'resources/niri-portals.conf').read_bytes())
     changes.write('.local/share/applications/nerdi-terminal.desktop', b'[Desktop Entry]\nType=Application\nName=Terminal\nExec=nerdi-terminal\nIcon=utilities-terminal\nTerminal=false\nCategories=System;TerminalEmulator;\n')
+    changes.write('.local/bin/nerdi-screen-recorder', (ROOT / 'scripts/screen-recorder.py').read_bytes(), 0o755)
+    changes.write('.local/share/applications/nerdi-screen-recorder.desktop',
+                  (ROOT / 'config/nerdi-screen-recorder.desktop').read_bytes())
+    configure_dolphin_menu(changes)
     for p in (source / 'home/.local/share/fonts/kool-reference').glob('*'):
         if p.is_file(): changes.write('.local/share/fonts/kool-reference/' + p.name, p.read_bytes())
     STATE.mkdir(parents=True, exist_ok=True)
@@ -254,7 +304,10 @@ def main(argv=None):
     if not a.apply: print('Read-only plan. Apply with: python3 setup.py --apply'); return
     if os.geteuid() == 0: raise SystemExit('Run as your desktop user. The installer uses sudo only for system packages/session registration.')
     source = shared()
-    if a.foundation_only: foundation(source, a.skip_packages, a.skip_plugins); return
+    if a.foundation_only:
+        foundation(source, a.skip_packages, a.skip_plugins)
+        configure_spf(source, Changes(), desktop=False)
+        return
     if not a.skip_packages:
         requested = packages(os_id, a.skip_runtime)
         if not a.skip_foundation: requested = list(dict.fromkeys(requested + shared_bootstrap(source).PACKAGES[os_id]))

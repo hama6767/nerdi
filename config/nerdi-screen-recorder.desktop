@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=画面録画 (Nerdi)
+GenericName=Screen Recorder
+Comment=Niriのモニターを選択してMP4に録画
+Exec=nerdi-screen-recorder
+Icon=media-record
+Terminal=false
+Categories=AudioVideo;Recorder;
+Keywords=Screen;Recording;Wayland;録画;Nerdi;

@@ -80,7 +80,7 @@ def session_issues():
 def doctor():
     import shutil
     missing = session_issues()
-    for binary in ('nerdi-terminal', 'nerdi-displays', 'dolphin', 'fcitx5-remote'):
+    for binary in ('nerdi-terminal', 'nerdi-displays', 'nerdi-screen-recorder', 'wf-recorder', 'pactl', 'dolphin', 'fcitx5-remote'):
         if not shutil.which(binary): missing.append(binary + ': 未導入')
     for binary in ('niri', 'noctalia', 'nvim', 'lazygit', 'lazydon', 'spf', 'atuin'):
         if not shutil.which(binary):
