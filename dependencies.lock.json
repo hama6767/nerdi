@@ -59,5 +59,12 @@
   "cachyos": {
     "repository": "https://github.com/CachyOS/cachyos-niri-settings",
     "commit": "114bce2cc341eeeb8e88e51d6e4437647d6fb047"
+  },
+  "desktop_tools": {
+    "nwg-displays": {
+      "version": "0.5.0",
+      "url": "https://codeload.github.com/nwg-piotr/nwg-displays/tar.gz/412eff2779cf123f308753faab1a182dd474ba7a",
+      "sha256": "9b2ca71d5f060b2ecb3bfebcfd8fc184774e859aa3c99013a054f983d80b1720"
+    }
   }
 }

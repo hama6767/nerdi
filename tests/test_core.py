@@ -92,7 +92,7 @@ class CoreTests(unittest.TestCase):
                 self.assertEqual((staged / name).read_bytes(), (directory / name).read_bytes())
             self.assertTrue((staged / 'outputs.kdl').exists())
             self.assertFalse((staged / 'config.kdl').is_symlink())
-            expected = (ROOT / 'config/niri.kdl').read_text().replace('@HOME@', str(self.home)) + '\ninclude "monitor.kdl"\n'
+            expected = (ROOT / 'config/niri.kdl').read_text().replace('@HOME@', str(self.home))
             self.assertEqual((staged / 'config.kdl').read_text(), expected)
         with patch.object(setup.runtime, 'run', side_effect=validate) as run:
             setup.validate()

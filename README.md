@@ -61,6 +61,7 @@ python3 setup.py --apply --foundation-only
 |---|---|
 |Super+Enter / Super+T|ターミナル（Kittyの同一プロセスを再利用）|
 |Super+D / Space|アプリ検索|
+|Super+P|モニター配置（nwg-displays）|
 |Super+E|ファイラー（Dolphin）|
 |Super+Ctrl+E|spf。終了後も選んだディレクトリで端末を継続|
 |Super+B|Firefox|
@@ -111,7 +112,11 @@ Overviewでも **Superを押しながらH/J/K/L** で操作します。H/Lは左
 
 ## 調整・更新・復元
 
-Noctaliaの設定画面から透過、Dock、天気、画面ごとの明るさを調整できます。モニター配置はNiriの `outputs.kdl` で指定します。天気は初期値Tallinn、摂氏、30分更新です。**Settings → Location** で変更できます。IP位置推定は無効です。
+Noctaliaの設定画面から透過、Dock、天気、画面ごとの明るさを調整できます。天気は初期値Tallinn、摂氏、30分更新です。**Settings → Location** で変更できます。IP位置推定は無効です。
+
+**モニター配置**は `Super+P` またはランチャーの「モニター配置」（英語では **Monitor Layout**）で開きます。画面をドラッグして適用・確認すると、nwg-displays が `~/.config/niri/monitor.kdl` に配置を保存します。再ログイン・再導入後も使えます。
+
+**キーボード配列**はシステムのXKB設定を使います。Plasmaでユーザー固有の配列を有効にしている場合、セットアップ時にその配列・バリアントを読み込みます。標準のFcitx5プロファイルの直接入力にも先頭の配列を反映します。日本語入力は `Ctrl+Space` でMozcに切り替えます。
 
 バー右側の半円アイコンから、アプリ別の透過率と背景ぼかしを変更できます。設定はその場で反映され、再ログイン・再導入後も保持されます。
 

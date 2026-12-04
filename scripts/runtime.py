@@ -6,6 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 LOCK = json.loads((ROOT / 'dependencies.lock.json').read_text())
 CACHE = ROOT / '.cache'
 SOURCES = LOCK['sources']
+ARCHIVES = {**SOURCES, **LOCK['desktop_tools']}
 
 BUILD_PACKAGES = '''build-essential g++-14 clang cmake meson ninja-build pkg-config patchelf
 ca-certificates curl git python3 libudev-dev libgbm-dev libxkbcommon-dev libegl-dev
@@ -22,7 +23,7 @@ def run(args, **kw):
     return subprocess.run(list(map(str, args)), check=True, **kw)
 
 def download(name):
-    spec = SOURCES[name]
+    spec = ARCHIVES[name]
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / (name + '-' + spec['sha256'][:16] + '.tar')
     if not path.exists():
@@ -34,15 +35,18 @@ def download(name):
         raise ValueError('Checksum mismatch: ' + name)
     return path
 
-def source(name):
-    dest = CACHE / ('src-' + name + '-' + SOURCES[name]['sha256'][:16])
+def source(name, *, include=()):
+    dest = CACHE / ('src-' + name + '-' + ARCHIVES[name]['sha256'][:16])
     if dest.exists():
         return dest
     temp = dest.with_name(dest.name + '.extract')
     if temp.exists(): shutil.rmtree(temp)
     temp.mkdir()
     with tarfile.open(download(name)) as archive:
-        archive.extractall(temp, filter='data')
+        members = None
+        if include:
+            members = [m for m in archive if m.name.partition('/')[2].split('/', 1)[0] in include]
+        archive.extractall(temp, members=members, filter='data')
     children = list(temp.iterdir())
     if len(children) != 1 or not children[0].is_dir():
         raise ValueError('Expected one source directory: ' + name)

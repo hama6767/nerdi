@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Monitor Layout
+Name[ja]=モニター配置
+Comment=Arrange displays, resolution, scale and rotation for Niri
+Comment[ja]=Niriの画面配置・解像度・倍率・回転を設定
+Exec=nerdi-displays
+Icon=preferences-desktop-display
+Terminal=false
+OnlyShowIn=niri;
+Categories=Settings;HardwareSettings;
+Keywords=Display;Monitor;Screen;nwg-displays;

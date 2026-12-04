@@ -1,6 +1,10 @@
 // GPL-3.0-or-later. CachyOS spacing and animation, Nerdi colors and bindings.
 input {
-    keyboard { xkb { layout "us"; }; repeat-delay 250; repeat-rate 40; }
+    keyboard {
+        xkb {}
+        repeat-delay 250
+        repeat-rate 40
+    }
     touchpad { tap; natural-scroll; }
     mouse { accel-profile "flat"; }
     warp-mouse-to-focus mode="center-xy"
@@ -76,12 +80,14 @@ blur { passes 2; offset 3.0; noise 0.02; saturation 1.0; }
 // No focus-follows-mouse: keyboard monitor selection remains stable.
 include "nerdi-animations.kdl"
 include "outputs.kdl"
+include "monitor.kdl" optional=true
 include "local.kdl"
 binds {
     Mod+Return hotkey-overlay-title="ターミナル" { spawn "nerdi-terminal"; }
     Mod+T { spawn "nerdi-terminal"; }
     Mod+D hotkey-overlay-title="アプリ" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+Space { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Mod+P hotkey-overlay-title="モニター配置" { spawn "nerdi-displays"; }
     Mod+E hotkey-overlay-title="ファイラー（Dolphin）" { spawn "dolphin"; }
     Mod+Ctrl+E hotkey-overlay-title="ファイラー（spf）" { spawn "nerdi-terminal" "bash" "-ic" "spf; exec bash"; }
     Mod+B hotkey-overlay-title="ブラウザー" { spawn "firefox"; }

@@ -8,17 +8,18 @@ STATE = HOME / '.local/state/nerdi'
 LOCK = json.loads((ROOT / 'dependencies.lock.json').read_text())
 sys.path.insert(0, str(ROOT / 'scripts'))
 import runtime
+import keyboard
 
 PACKAGES = {
     'arch': '''niri noctalia xwayland-satellite kitty sddm xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk xdg-user-dirs pipewire wireplumber pipewire-pulse
 networkmanager bluez bluez-utils upower power-profiles-daemon gnome-keyring
 libnotify brightnessctl wl-clipboard fontconfig noto-fonts noto-fonts-cjk
-ttf-jetbrains-mono-nerd papirus-icon-theme dolphin python git'''.split(),
+ttf-jetbrains-mono-nerd papirus-icon-theme dolphin python git gtk3 gtk-layer-shell python-gobject'''.split(),
     'ubuntu': '''kitty sddm xwayland xdg-desktop-portal-gnome xdg-desktop-portal-gtk
 xdg-user-dirs pipewire wireplumber pipewire-pulse network-manager bluez upower
 power-profiles-daemon gnome-keyring libnotify-bin brightnessctl wl-clipboard
-fontconfig fonts-noto-core fonts-noto-cjk papirus-icon-theme dolphin python3 git'''.split(),
+fontconfig fonts-noto-core fonts-noto-cjk papirus-icon-theme dolphin python3 git gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 python3-gi'''.split(),
 }
 
 def family():
@@ -85,7 +86,10 @@ class Changes:
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_name(path.name + '.nerdi-tmp')
         temporary.write_bytes(data); temporary.chmod(mode); temporary.replace(path)
-        self.after[relative] = signature(path)
+        self.record(relative)
+
+    def record(self, relative):
+        self.after[relative] = signature(HOME / relative)
         (self.folder / 'manifest.json').write_text(json.dumps({'home': str(HOME), 'before': self.files, 'after': self.after}, indent=2) + '\n')
 
 def restore(directory):
@@ -109,11 +113,11 @@ def shell_script(body): return ('#!/bin/sh\nset -eu\n' + body + '\n').encode()
 
 def config_text(name):
     text = (ROOT / 'config' / name).read_text().replace('@HOME@', str(HOME))
-    current = HOME / '.config/niri/config.kdl'
-    if name == 'niri.kdl' and current.is_file():
-        # nwg-displays adds its include to the managed main config.
-        if re.search(r'(?m)^[ \t]*include[ \t]+"monitor\.kdl"[ \t]*;?[ \t]*(?://[^\n]*)?$', current.read_text()):
-            text += '\ninclude "monitor.kdl"\n'
+    if name == 'niri.kdl':
+        xkb = keyboard.plasma_xkb(HOME / '.config/kxkbrc')
+        if xkb:
+            fields = ' '.join(f'{key} {json.dumps(value, ensure_ascii=False)};' for key, value in xkb.items())
+            text = text.replace('xkb {}', 'xkb { ' + fields + ' }')
     return text
 
 def local_text():
@@ -151,7 +155,23 @@ def validate():
         runtime.run(['noctalia', 'theme', '--theme-json', ROOT / 'config/Nerdi.json', '--dark', '-o', directory / 'palette.json'])
         runtime.run(['noctalia', 'plugins', 'lint', ROOT / 'plugins/nerdi-opacity'])
 
+def configure_displays(changes, source):
+    destination = '.local/lib/nerdi/nwg-displays/'
+    for path in sorted((source / 'nwg_displays').rglob('*')):
+        if path.is_file() and '__pycache__' not in path.parts:
+            changes.write(destination + path.relative_to(source).as_posix(), path.read_bytes())
+    changes.write(destination + 'LICENSE', (source / 'LICENSE').read_bytes())
+    version = LOCK['desktop_tools']['nwg-displays']['version']
+    changes.write(destination + f'nwg_displays-{version}.dist-info/METADATA',
+                  f'Metadata-Version: 2.1\nName: nwg-displays\nVersion: {version}\n'.encode())
+    changes.write('.local/bin/nerdi-displays', shell_script(
+        'cd "$HOME/.local/lib/nerdi/nwg-displays"\nexec /usr/bin/python3 -m nwg_displays.main "$@"'), 0o755)
+    changes.write('.local/share/applications/nerdi-displays.desktop',
+                  (ROOT / 'config/nerdi-displays.desktop').read_bytes())
+
+
 def configure(source, prefix=None):
+    display_source = runtime.source('nwg-displays', include=('nwg_displays', 'LICENSE'))
     changes = Changes()
     # Keep shared tool settings; only adapt spf's background to the terminal theme.
     spf = HOME / '.config/superfile/config.toml'
@@ -167,6 +187,18 @@ def configure(source, prefix=None):
         changes.write(dst, config_text(src).encode())
     changes.write('.config/niri/outputs.kdl', b'// Local configuration; preserved by setup.\n', preserve=True)
     configure_opacity(changes)
+    configure_displays(changes, display_source)
+    installation = STATE / 'installation.json'
+    previous = json.loads(installation.read_text()) if installation.exists() else {}
+    layout = keyboard.default_fcitx_layout(keyboard.plasma_xkb(HOME / '.config/kxkbrc'))
+    profile = '.config/fcitx5/profile'
+    updated = keyboard.adapt_profile(HOME / profile, source / 'foundation/fcitx5/profile',
+                                     layout, previous.get('fcitx_layout'))
+    if updated is not None:
+        changes.write(profile, updated)
+        keyboard.update_running_group(layout, previous.get('fcitx_layout'))
+        if profile in changes.files:
+            changes.record(profile)  # Fcitx writes its own INI comments when saving a live group.
     for name in ('wallpaper.png', 'black.png'):
         changes.write('.local/share/nerdi/' + name, (ROOT / 'assets' / name).read_bytes())
     changes.write('.local/lib/nerdi/cli.py', (ROOT / 'scripts/cli.py').read_bytes())
@@ -193,7 +225,8 @@ def configure(source, prefix=None):
     for p in (source / 'home/.local/share/fonts/kool-reference').glob('*'):
         if p.is_file(): changes.write('.local/share/fonts/kool-reference/' + p.name, p.read_bytes())
     STATE.mkdir(parents=True, exist_ok=True)
-    (STATE / 'installation.json').write_text(json.dumps({'repository': str(ROOT), 'foundation': str(source), 'lock': LOCK}, indent=2) + '\n')
+    installation.write_text(json.dumps({'repository': str(ROOT), 'foundation': str(source), 'lock': LOCK,
+                                        'fcitx_layout': layout if updated is not None else previous.get('fcitx_layout')}, indent=2) + '\n')
     subprocess.run(['fc-cache', '-f'], check=False, stdout=subprocess.DEVNULL)
     subprocess.run(['systemctl', '--user', 'daemon-reload'], check=False, capture_output=True)
     print('Desktop backup:', changes.folder or 'unchanged')
