@@ -78,6 +78,14 @@ def build(prefix):
          '-DBUILD_CODE_GEN=OFF', '-DBUILD_TESTS=OFF', '-DBUILD_DOC=OFF'], env=env)
     run(['cmake', '--build', out, '-j', jobs], env=env)
     run(['cmake', '--install', out], env=env)
+    # WirePlumber 0.5.11 defines spa_json_po only when tools are enabled.
+    # A desktop with spa-json-dump installed otherwise enables an unusable POT target.
+    po_build = source('wireplumber') / 'po/meson.build'
+    guard = 'if python_po.found() and spa_json_dump_po.found()'
+    tools_guard = "if get_option('tools') and python_po.found() and spa_json_dump_po.found()"
+    text = po_build.read_text()
+    if guard in text:
+        po_build.write_text(text.replace(guard, tools_guard))
     meson('wireplumber', ['-Ddaemon=false', '-Dtools=false', '-Dtests=false', '-Ddoc=disabled', '-Dsystem-lua=true', '-Dintrospection=disabled'])
     include = prefix / 'include/stb'; include.mkdir(parents=True, exist_ok=True)
     for header in source('stb').glob('*.h'): shutil.copy2(header, include / header.name)
