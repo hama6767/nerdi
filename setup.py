@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from xml.sax.saxutils import escape
 import runtime
 import keyboard
+import mozc_ut
 
 PACKAGES = {
     'arch': '''niri noctalia xwayland-satellite kitty sddm xdg-desktop-portal-gnome
@@ -315,12 +316,17 @@ def main(argv=None):
     print('Nerdi: Niri', LOCK['sources']['niri']['version'], '+ Noctalia', LOCK['sources']['noctalia']['version'])
     print('Shared tools:', LOCK['foundation']['commit'])
     print('System packages:', ' '.join(packages(os_id, a.skip_runtime)))
+    with_mozc_ut = (os_id == 'ubuntu' and platform.freedesktop_os_release()['VERSION_ID'] == '26.04'
+                    and (a.foundation_only or not a.skip_foundation) and not a.skip_packages)
+    if with_mozc_ut:
+        print('Japanese input: build the matching Ubuntu Mozc server with the Mozc-UT dictionaries.')
     if not a.apply: print('Read-only plan. Apply with: python3 setup.py --apply'); return
     if os.geteuid() == 0: raise SystemExit('Run as your desktop user. The installer uses sudo only for system packages/session registration.')
     source = shared()
     if a.foundation_only:
         foundation(source, a.skip_packages, a.skip_plugins)
         configure_spf(source, Changes(), desktop=False)
+        if with_mozc_ut: mozc_ut.install()
         return
     if not a.skip_packages:
         requested = packages(os_id, a.skip_runtime)
@@ -337,6 +343,7 @@ def main(argv=None):
     if prefix: os.environ['PATH'] = str(prefix / 'bin') + ':' + os.environ['PATH']
     validate()
     if not a.skip_foundation: foundation(source, True, a.skip_plugins)
+    if with_mozc_ut: mozc_ut.install()
     configure(source, prefix)
     if not a.skip_packages:
         runtime.run(['sudo', 'python3', ROOT / 'scripts/configure-session.py', '--apply'])

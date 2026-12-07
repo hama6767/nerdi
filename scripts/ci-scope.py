@@ -23,7 +23,7 @@ def scope(base, force=False):
         files = set(git('diff', '--name-only', '-z', base, 'HEAD').split('\0'))
         if files & {'.github/workflows/ci.yml', 'scripts/ci-apt.py'}:
             return True, True
-        foundation = bool(files & {'setup.py', 'scripts/ci-scope.py'})
+        foundation = bool(files & {'setup.py', 'scripts/ci-scope.py', 'scripts/mozc_ut.py', 'config/mozc-ut.lock.json'})
         runtime = 'scripts/runtime.py' in files
         if 'dependencies.lock.json' in files:
             old, new = (json.loads(git('show', rev + ':dependencies.lock.json')) for rev in (base, 'HEAD'))

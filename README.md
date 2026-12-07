@@ -32,6 +32,10 @@ python3 setup.py --apply
 * **ツール群:** Kitty、Neovim (LazyVim)、LazyGit、LazyDon、spf、Atuin、ripgrep、fd、tree-sitter（`hyprnerd` の共通ブートストラップから導入）
 * **入力・周辺:** Fcitx5 + Mozc (`Ctrl+Space`)、nwg-displays (`Super+P`)、`nerdi ssh`（GitHub SSH 設定）
 
+Ubuntu 26.04 では Mozc に [Mozc-UT](https://utuhiro78.github.io/linuxplayers/mozc-ut.html) の日本語 Wikipedia・人名・地名・SudachiDict の4辞書を組み込みます。初回は数分かかります。既存環境に辞書だけを追加する場合は `python3 scripts/mozc_ut.py` を実行し、ログインし直してください。キー配列・入力切替・個人辞書はそのまま使えます。
+
+Ubuntu の更新で `mozc-server` が新しい版に置き換わった場合は、同じコマンドで更新版に辞書を追加できます。標準辞書に戻すには `sudo apt-get install --reinstall mozc-server` を実行してログインし直してください。
+
 ## 主な操作
 
 `Super` は Windows キーです。全一覧は `Super+Shift+H` で確認できます。

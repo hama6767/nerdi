@@ -1,0 +1,18 @@
+{
+  "jawiki": {
+    "url": "https://raw.githubusercontent.com/utuhiro78/mozcdic-ut-jawiki/cd3c637e2e41042da3d66e6268891d619eb8951f/mozcdic-ut-jawiki.txt.bz2",
+    "sha256": "0a90916bd50f9945eeb2eef9878ff3b49801e1fcbcc57360fef99cdbbe5a9a59"
+  },
+  "personal-names": {
+    "url": "https://raw.githubusercontent.com/utuhiro78/mozcdic-ut-personal-names/3da38e0187c5db754c420a5733ae95640652323c/mozcdic-ut-personal-names.txt.bz2",
+    "sha256": "fa542ba4a2105af1f86608fa08721c4d1af298a1330e90c7e3046a4a1239f6c1"
+  },
+  "place-names": {
+    "url": "https://raw.githubusercontent.com/utuhiro78/mozcdic-ut-place-names/7e2b4422837846ea2e78d1a34856d95001d5941a/mozcdic-ut-place-names.txt.bz2",
+    "sha256": "addad60898216af8a1736fdef7508ec7e60e709979044ad2f40609959401c688"
+  },
+  "sudachidict": {
+    "url": "https://raw.githubusercontent.com/utuhiro78/mozcdic-ut-sudachidict/13129ddebe1cb8eabb63feccbe157adec4e1de01/mozcdic-ut-sudachidict.txt.bz2",
+    "sha256": "1b9555338cc36606a5f497a2f57a0f9b948fa02d8c13d18ee9cfb5c99fb9d86e"
+  }
+}
